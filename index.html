@@ -99,9 +99,12 @@ footer{color:#718198;text-align:center;font-size:11px;padding:12px}
   <h2>Spieltag-Vorbereitung</h2><p class="sub">Kurze Checkliste für einen klaren Spieltagsablauf.</p>
   <div id="matchChecklist"></div><div class="grid" style="margin-top:15px"><div class="field"><label>Unser Schwerpunkt</label><input id="matchFocus" placeholder="z. B. Rebound sichern und schnell umschalten"></div><div class="field"><label>Team-Kommando</label><input id="matchCall" placeholder="z. B. SPACE · ATTACK · SHARE"></div></div>
   <div class="actions no-print"><button class="btn" id="saveMatchPrep">Spieltag speichern</button><button class="btn secondary" id="printMatch">Checkliste drucken</button></div><div id="matchPrepSaved" class="sub"></div>
-  <hr style="border-color:var(--line);margin:18px 0"><h2>Spielerrotation</h2><p class="sub">Einsatzblöcke planen und Spielzeitübersicht führen. Die tatsächlichen Wechsel immer an Spielverlauf, Regeln und Belastung anpassen.</p>
-  <div class="grid"><div class="field"><label>Spieler (kommagetrennt)</label><textarea id="rotationNames" rows="2" placeholder="Name 1, Name 2, Name 3 ..."></textarea></div><div class="field"><label>Anzahl Wechselblöcke</label><select id="rotationBlocks"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></div></div>
-  <button class="btn no-print" id="makeRotation">Rotation erstellen</button><div id="rotationOutput"></div>
+  <hr style="border-color:var(--line);margin:18px 0"><h2>Spielrotation · 8 × 5 Minuten</h2><p class="sub">Vier Spieler pro Achtel. Weise jedem Kind eine Hauptposition zu. Der Generator verteilt die 32 Einsatzplätze möglichst gleichmäßig und versucht, Center, Point Guard und Shooter in jedem Achtel abzudecken.</p>
+  <div class="statrow" style="margin:12px 0"><div class="stat"><b>8</b><span>Achtel</span></div><div class="stat"><b>5 min</b><span>pro Achtel</span></div><div class="stat"><b>4</b><span>Spieler gleichzeitig</span></div></div>
+  <div class="actions no-print" style="margin:8px 0 12px"><button class="btn secondary" id="addRotationPlayer" type="button">+ Kind hinzufügen</button><button class="btn secondary" id="clearRotationPlayers" type="button">Eingaben leeren</button></div>
+  <div id="rotationPlayers" class="grid"></div>
+  <div class="actions no-print"><button class="btn" id="makeRotation" type="button">Rotation generieren</button><button class="btn secondary" id="exportRotationXlsx" type="button" disabled>Excel exportieren (.xlsx)</button><button class="btn secondary" id="printRotation" type="button" disabled>Drucken / PDF</button></div>
+  <div id="rotationStatus" class="sub" style="margin-top:10px">Trage mindestens vier Kinder ein und wähle für jedes eine Position.</div><div id="rotationOutput"></div>
  </div></section>
  <section id="analysis" class="hidden"><div class="panel">
   <h2>Spielanalyse</h2><p class="sub">Einfaches Beobachtungsprotokoll. Zahlen sind Hilfen, keine Bewertung einzelner Kinder.</p>
@@ -137,7 +140,7 @@ footer{color:#718198;text-align:center;font-size:11px;padding:12px}
   <div id="handoffPromptStatus" class="sub" style="margin-top:8px">Der Prompt enthält die Regeln für das JSON-Importformat und die Fortsetzung über mehrere Chats.</div>
   <details style="margin-top:10px"><summary>Prompt anzeigen</summary><pre id="handoffPromptPreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1726;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:11px;color:var(--text);max-height:360px;overflow:auto"></pre></details>
  </div></section>
- <footer>U10.1 Coach Center · Version 0.5 · ChatGPT-Übergabe & Übungsimport · Fehlerkorrektur und Funktionscheck · Lokale Trainings- und Entwicklungsverwaltung · Trainingsideen immer an Hallengröße, Regeln und Leistungsstand anpassen.</footer>
+ <footer>U10.1 Coach Center · Version 0.6 · Spielrotation & Excel-Export · Fehlerkorrektur und Funktionscheck · Lokale Trainings- und Entwicklungsverwaltung · Trainingsideen immer an Hallengröße, Regeln und Leistungsstand anpassen.</footer>
 </div>
 <script>
 const drills = [
@@ -313,12 +316,90 @@ const checklistItems=["Bälle und Leibchen eingepackt","Trikots / passende Kleid
 function renderMatch(){ $("matchChecklist").innerHTML=checklistItems.map((x,i)=>`<label class="checkline"><input type="checkbox" class="matchcheck" data-i="${i}" ${matchPrep?.checks?.[i]?"checked":""}>${x}</label>`).join("");$("matchFocus").value=matchPrep?.focus||"";$("matchCall").value=matchPrep?.call||""}
 $("saveMatchPrep").onclick=()=>{matchPrep={checks:[...document.querySelectorAll(".matchcheck")].map(x=>x.checked),focus:$("matchFocus").value,call:$("matchCall").value};saveLocal("u101_matchprep",matchPrep);$("matchPrepSaved").textContent="Spieltag-Vorbereitung gespeichert ✓"};
 $("printMatch").onclick=()=>window.print();
+// Spielrotation: acht feste Fünf-Minuten-Achtel mit vier Spielern.
+let generatedRotation=null;
+let rotationPlayerId=0;
+function addRotationPlayer(name="",position="Shooter"){
+ const row=document.createElement("div");row.className="field rotation-player-row";
+ const id=++rotationPlayerId;
+ row.innerHTML=`<label>Kind ${id}</label><div style="display:flex;gap:6px;align-items:center"><input class="rotation-player-name" aria-label="Spielername" placeholder="Name" value="${esc(name)}" style="flex:1;min-width:0"><select class="rotation-player-position" aria-label="Position" style="width:44%;min-width:0"><option ${position==="Center"?"selected":""}>Center</option><option ${position==="Point Guard"?"selected":""}>Point Guard</option><option ${position==="Shooter"?"selected":""}>Shooter</option></select><button class="btn secondary small rotation-remove" type="button" title="Kind entfernen">×</button></div>`;
+ row.querySelector(".rotation-remove").onclick=()=>{row.remove();labelRotationPlayers()};
+ $("rotationPlayers").appendChild(row);labelRotationPlayers();
+}
+function labelRotationPlayers(){[...document.querySelectorAll(".rotation-player-row")].forEach((r,i)=>r.querySelector("label").textContent=`Kind ${i+1}`)}
+for(let i=0;i<8;i++)addRotationPlayer();
+$("addRotationPlayer").onclick=()=>addRotationPlayer();
+$("clearRotationPlayers").onclick=()=>{ $("rotationPlayers").innerHTML="";rotationPlayerId=0;for(let i=0;i<8;i++)addRotationPlayer();generatedRotation=null;$("rotationOutput").innerHTML="";$("exportRotationXlsx").disabled=true;$("printRotation").disabled=true;$("rotationStatus").textContent="Eingaben geleert."};
+function getRotationPlayers(){
+ const players=[...document.querySelectorAll(".rotation-player-row")].map((r,i)=>({name:r.querySelector(".rotation-player-name").value.trim(),position:r.querySelector(".rotation-player-position").value,index:i})).filter(p=>p.name);
+ const seen=new Set(),dupes=[];
+ players.forEach(p=>{const key=p.name.toLocaleLowerCase("de");if(seen.has(key))dupes.push(p.name);seen.add(key)});
+ if(dupes.length)throw new Error("Namen doppelt eingetragen: "+[...new Set(dupes)].join(", "));
+ if(players.length<4)throw new Error("Du brauchst mindestens vier Kinder.");
+ if(players.length>24)throw new Error("Bitte höchstens 24 Kinder eintragen.");
+ return players;
+}
+function combinations(arr,k){
+ const out=[];function go(start,chosen){if(chosen.length===k){out.push([...chosen]);return}for(let i=start;i<=arr.length-(k-chosen.length);i++){chosen.push(arr[i]);go(i+1,chosen);chosen.pop()}}go(0,[]);return out;
+}
+function buildRotation(players){
+ const appearances=players.map(()=>0),lastPlayed=players.map(()=>-2),rotation=[];
+ const combos=combinations(players.map((p,i)=>i),4);
+ for(let period=0;period<8;period++){
+  let best=null,bestScore=Infinity;
+  for(const combo of combos){
+   const counts=combo.map(i=>appearances[i]),sum=counts.reduce((a,b)=>a+b,0);
+   const roles=new Set(combo.map(i=>players[i].position)).size;
+   const consecutive=combo.filter(i=>lastPlayed[i]===period-1).length;
+   const spread=Math.max(...counts)-Math.min(...counts);
+   const score=sum*1000+spread*50-roles*30+consecutive*5+Math.random()*0.001;
+   if(score<bestScore){bestScore=score;best=combo}
+  }
+  const selected=[...best].sort((a,b)=>{
+   const order={"Center":0,"Point Guard":1,"Shooter":2};
+   return order[players[a].position]-order[players[b].position]||players[a].name.localeCompare(players[b].name,"de");
+  }).map(i=>({name:players[i].name,position:players[i].position,index:i}));
+  rotation.push({period:period+1,start:period*5,end:(period+1)*5,players:selected,missing:["Center","Point Guard","Shooter"].filter(pos=>!selected.some(p=>p.position===pos))});
+  best.forEach(i=>{appearances[i]++;lastPlayed[i]=period});
+ }
+ return {periods:rotation,players:players.map((p,i)=>({...p,periods:rotation.filter(r=>r.players.some(x=>x.index===i)).map(r=>r.period),appearances:appearances[i],minutes:appearances[i]*5})),createdAt:new Date().toLocaleString("de-DE")};
+}
+function renderRotation(data){
+ const rows=data.periods.map(r=>`<div class="mini-card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${r.period}. Achtel</b><span class="tag">${r.start}:00–${r.end}:00 min</span></div><div class="grid" style="margin-top:8px">${r.players.map(p=>`<div class="stat"><b style="font-size:14px">${esc(p.name)}</b><span>${esc(p.position)}</span></div>`).join("")}</div>${r.missing.length?`<p class="tiny" style="color:var(--orange);margin-top:8px">Nicht vertreten: ${r.missing.join(", ")}</p>`:`<p class="tiny" style="color:var(--lime);margin-top:8px">Alle drei Positionen vertreten ✓</p>`}</div>`).join("");
+ const min=Math.min(...data.players.map(p=>p.minutes)),max=Math.max(...data.players.map(p=>p.minutes));
+ const summary=[...data.players].sort((a,b)=>a.name.localeCompare(b.name,"de")).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.position)}</td><td>${p.appearances}</td><td>${p.minutes} min</td><td>${p.periods.join(", ")}</td></tr>`).join("");
+ $("rotationOutput").innerHTML=`<div class="panel" style="margin-top:14px"><div class="session-head"><div><h2>Spielrotation</h2><p class="sub">${data.players.length} Kinder · 40 Minuten · 4 Spieler pro Achtel</p></div><div class="total">8 × 5</div></div><div class="statrow"><div class="stat"><b>${min}–${max}</b><span>Spielminuten pro Kind</span></div><div class="stat"><b>${data.periods.filter(r=>!r.missing.length).length}/8</b><span>Achtel mit allen Positionen</span></div><div class="stat"><b>${max-min} min</b><span>Unterschied in der Spielzeit</span></div></div><h3 style="margin:18px 0 8px">Einteilung nach Achteln</h3>${rows}<h3 style="margin:18px 0 8px">Spielzeitübersicht</h3><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Name</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Position</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Achtel</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Spielzeit</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Einsatz</th></tr></thead><tbody>${summary}</tbody></table></div><p class="tiny" style="margin-top:12px">Automatische, möglichst gleichmäßige Verteilung. Die Position ist eine Zuordnung zur Teamabdeckung, keine feste Positionsbindung.</p></div>`;
+}
 $("makeRotation").onclick=()=>{
- const names=$("rotationNames").value.split(",").map(x=>x.trim()).filter(Boolean),blocks=+$("rotationBlocks").value;
- if(names.length<5){$("rotationOutput").innerHTML='<p class="sub">Mindestens fünf Namen eintragen, damit eine Rotation sinnvoll dargestellt werden kann.</p>';return}
- const out=Array.from({length:blocks},(_,b)=>{const count=Math.min(5,names.length),start=(b*count)%names.length,arr=Array.from({length:count},(_,j)=>names[(start+j)%names.length]);return `<div class="mini-card"><b>Block ${b+1}</b><p>${arr.map(esc).join(" · ")}</p></div>`}).join("");
- $("rotationOutput").innerHTML=out+`<p class="tiny">Automatischer Vorschlag, keine feste Einsatzgarantie. Bei ungerader Spielerzahl oder besonderen Spielsituationen manuell anpassen.</p>`;
+ try{
+  const players=getRotationPlayers();generatedRotation=buildRotation(players);renderRotation(generatedRotation);
+  $("exportRotationXlsx").disabled=false;$("printRotation").disabled=false;
+  const min=Math.min(...generatedRotation.players.map(p=>p.minutes)),max=Math.max(...generatedRotation.players.map(p=>p.minutes));
+  $("rotationStatus").textContent=`Rotation erstellt: ${players.length} Kinder, Spielzeit ${min}–${max} Minuten pro Kind.`;
+ }catch(e){generatedRotation=null;$("exportRotationXlsx").disabled=true;$("printRotation").disabled=true;$("rotationStatus").textContent=e.message;$("rotationOutput").innerHTML=""}
 };
+async function loadXLSX(){
+ if(window.XLSX)return window.XLSX;
+ await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";script.onload=resolve;script.onerror=()=>reject(new Error("Excel-Bibliothek konnte nicht geladen werden. Prüfe die Internetverbindung."));document.head.appendChild(script)});
+ return window.XLSX;
+}
+$("exportRotationXlsx").onclick=async()=>{
+ if(!generatedRotation)return;
+ const btn=$("exportRotationXlsx");btn.disabled=true;btn.textContent="Erstelle Excel …";
+ try{
+  const XLSX=await loadXLSX();
+  const sheetRows=[["Achtel","Zeit","Spieler 1","Position 1","Spieler 2","Position 2","Spieler 3","Position 3","Spieler 4","Position 4","Fehlende Positionen"]];
+  generatedRotation.periods.forEach(r=>{const row=[r.period,`${r.start}:00–${r.end}:00`];r.players.forEach(p=>row.push(p.name,p.position));row.push(r.missing.join(", ")||"Keine");sheetRows.push(row)});
+  const summary=[["Name","Hauptposition","Achtel","Spielzeit (Minuten)","Eingesetzt in"]];
+  generatedRotation.players.slice().sort((a,b)=>a.name.localeCompare(b.name,"de")).forEach(p=>summary.push([p.name,p.position,p.appearances,p.minutes,p.periods.join(", ")]));
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(sheetRows),ws2=XLSX.utils.aoa_to_sheet(summary);
+  ws["!cols"]=[{wch:9},{wch:18},{wch:20},{wch:15},{wch:20},{wch:15},{wch:20},{wch:15},{wch:20},{wch:15},{wch:24}];ws2["!cols"]=[{wch:22},{wch:18},{wch:10},{wch:20},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,ws,"Spielrotation");XLSX.utils.book_append_sheet(wb,ws2,"Spielzeit");
+  XLSX.writeFile(wb,"BG_Bonn_U10_1_Spielrotation.xlsx");$("rotationStatus").textContent="Excel-Datei wurde erstellt.";
+ }catch(e){$("rotationStatus").textContent=e.message}
+ finally{btn.disabled=false;btn.textContent="Excel exportieren (.xlsx)"}
+};
+$("printRotation").onclick=()=>window.print();
 
 // Spielanalyse.
 function renderAnalyses(){$("analysisList").innerHTML=analyses.map(a=>`<div class="mini-card"><b>${esc(a.date)} · ${esc(a.opponent)}</b><p>Ergebnis: ${esc(a.score||"—")} · Ballverluste: ${a.turnovers} · OR: ${a.oreb} · DR: ${a.dreb} · Fastbreaks: ${a.breaks} · Korbattacken: ${a.attacks}</p><p>${esc(a.note)}</p></div>`).join("")||'<p class="sub">Noch keine Spiele analysiert.</p>'}
