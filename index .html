@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>U10.1 Coach Center</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#293950;--text:#f4f7fb;--muted:#a9b7c9;--blue:#6ea8fe;--lime:#c5f36b;--orange:#ffbd69}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101b2c,#0b1220 420px);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:24px 18px 16px;max-width:1050px;margin:auto}header .eyebrow{color:var(--lime);font-weight:800;letter-spacing:.13em;font-size:11px}h1{font-size:30px;line-height:1.08;margin:7px 0}header p{color:var(--muted);margin:8px 0 0}.wrap{max-width:1050px;margin:auto;padding:0 16px 48px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:12px;white-space:nowrap;font-weight:700}.tab.active{background:var(--lime);color:#15200a;border-color:var(--lime)}
+.panel{background:rgba(19,30,48,.96);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 12px 35px #0002}.panel h2{font-size:19px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0d1726;color:var(--text);font:inherit;min-width:0}
+.checks{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:8px 11px;border-radius:99px;background:#0d1726;border:1px solid var(--line);color:var(--muted);font-size:13px}.chip input{accent-color:var(--lime);margin-right:5px}
+.btn{border:0;border-radius:12px;padding:12px 15px;font-weight:800;font-size:14px;background:var(--lime);color:#15200a;cursor:pointer}.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.btn.small{padding:8px 10px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.session-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.total{color:var(--lime);font-weight:800}
+.drill{border:1px solid var(--line);background:#101a2a;border-radius:14px;padding:14px;margin:10px 0}.drilltop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.drill h3{margin:0;font-size:16px}.time{color:var(--lime);font-weight:800;white-space:nowrap}.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tag{font-size:11px;color:#c9d6e8;background:#22334b;border-radius:6px;padding:3px 7px}.drill p{margin:7px 0;color:#d9e2ef;font-size:13px}.drill details{margin-top:8px;color:var(--muted);font-size:13px}.drill summary{cursor:pointer;color:var(--blue);font-weight:700}.drill ul{padding-left:19px;margin:7px 0}.empty{color:var(--muted);padding:18px;text-align:center}.hidden{display:none!important}.library-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.library-item:last-child{border:0}.library-item strong{display:block}.library-item small{color:var(--muted)}.statrow{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#0d1726;border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex:1;min-width:95px}.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}
+footer{color:#718198;text-align:center;font-size:11px;padding:12px}
+.field textarea{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0d1726;color:var(--text);font:inherit;resize:vertical}.pillrow{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.tiny{font-size:11px;color:var(--muted)}.mini-card{border:1px solid var(--line);background:#101a2a;border-radius:12px;padding:12px;margin:9px 0}.checkline{display:flex;align-items:flex-start;gap:8px;padding:7px 0;color:#d9e2ef;font-size:13px}.checkline input{accent-color:var(--lime);margin-top:3px}.daybox{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}.daybox h3{margin:0 0 8px;font-size:15px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+@media print{body{background:white;color:#111}.tabs,.no-print,header p,footer{display:none!important}.panel,.drill{background:white;color:#111;border:1px solid #bbb;box-shadow:none;break-inside:avoid}.drill p,.sub,.drill details{color:#222}.tag{background:#eee;color:#111}.time,.total{color:#111}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">BG BONN · JUGEND-OBERLIGA</div>
+ <h1>U10.1 Coach Center 🏀</h1>
+ <p>Trainings planen. Spielformen variieren. Spieler entwickeln.</p>
+</header>
+<div class="wrap">
+ <nav class="tabs no-print">
+  <button class="tab active" data-tab="builder">Training bauen</button>
+  <button class="tab" data-tab="library">Übungsbibliothek</button>
+  <button class="tab" data-tab="history">Verlauf</button>
+  <button class="tab" data-tab="week">Wochenplan</button>
+  <button class="tab" data-tab="players">Spieler</button>
+  <button class="tab" data-tab="match">Spieltag</button>
+  <button class="tab" data-tab="analysis">Analyse</button>
+  <button class="tab" data-tab="custom">Eigene Übungen</button>
+ </nav>
+ <section id="builder">
+  <div class="panel no-print">
+   <h2>Dein Trainingsprofil</h2><p class="sub">Der Generator plant rund um eure Schwerpunkte und den Spielanteil.</p>
+   <div class="grid">
+    <div class="field"><label>Trainingsdauer</label><select id="duration"><option>60</option><option>75</option><option selected>90</option><option>105</option><option>120</option></select></div>
+    <div class="field"><label>Spieler heute</label><input id="players" type="number" min="4" max="15" value="12"></div>
+    <div class="field"><label>Spielanteil</label><select id="play"><option value="low">Normal</option><option value="high" selected>Hoch</option><option value="very">Sehr hoch</option></select></div>
+    <div class="field"><label>Intensität</label><select id="intensity"><option>Moderat</option><option selected>Hoch</option><option>Locker</option></select></div>
+   </div>
+   <div style="margin-top:15px"><label style="display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:8px">Trainingsschwerpunkte</label>
+    <div class="checks" id="focuses">
+     <label class="chip"><input type="checkbox" value="Entscheidungen" checked>Entscheidungen</label>
+     <label class="chip"><input type="checkbox" value="Spacing">Spacing</label>
+     <label class="chip"><input type="checkbox" value="Abschluss">Abschluss</label>
+     <label class="chip"><input type="checkbox" value="Fastbreak">Fastbreak</label>
+     <label class="chip"><input type="checkbox" value="Defense">Defense</label>
+     <label class="chip"><input type="checkbox" value="Rebound">Rebound</label>
+     <label class="chip"><input type="checkbox" value="Pass-and-Cut">Pass-and-Cut</label>
+    </div>
+   </div>
+   <div class="actions"><button class="btn" id="generate">Generiere Training</button><button class="btn secondary" id="reset">Zurücksetzen</button></div>
+  </div>
+  <div id="output"></div>
+ </section>
+ <section id="library" class="hidden">
+  <div class="panel">
+   <h2>Übungsbibliothek</h2><p class="sub">Spielformen mit wenig Erklärzeit und vielen Entscheidungen.</p>
+   <div class="grid no-print">
+    <div class="field"><label>Spiel oder Schwerpunkt suchen</label><input id="librarySearch" type="search" placeholder="z. B. Fangspiel, 1v1, Rebound"></div>
+     <div class="field"><label>Schwerpunkt filtern</label><select id="filter"><option value="">Alle Schwerpunkte</option><option>Entscheidungen</option><option>Spacing</option><option>Abschluss</option><option>Fastbreak</option><option>Defense</option><option>Rebound</option><option>Pass-and-Cut</option><option>Warm-up & Spaß</option></select></div>
+    <div class="field"><label>Spieleranzahl</label><select id="countFilter"><option value="">Egal</option><option value="small">4–6</option><option value="medium">7–9</option><option value="large">10–12</option></select></div>
+    <div class="field"><label>Schwierigkeitsgrad</label><select id="levelFilter"><option value="">Alle Level</option><option>Einfach</option><option>Mittel</option><option>Anspruchsvoll</option></select></div>
+    <div class="field"><label>Hallenaufbau</label><select id="courtFilter"><option value="">Alle Aufbauten</option><option>Ganzer Korb / halbe Halle</option><option>Ganze Halle</option><option>Ein Korb / kleines Feld</option></select></div>
+    <div class="field"><label>Material</label><select id="materialFilter"><option value="">Alles Material</option><option value="Bälle">Nur Bälle</option><option value="Hütchen">Hütchen</option><option value="Leibchen">Leibchen</option><option value="Zusatzmaterial">Zusatzmaterial</option><option value="Ohne Ball">Ohne Ball</option></select></div>
+    <div class="field"><label>Übungstyp</label><select id="typeFilter"><option value="">Alle Typen</option><option value="Warm-up">Warm-up & Spaß</option><option value="Technik">Technik</option><option value="Entscheidung">Entscheidungen</option><option value="Wettkampf">Wettkampf</option></select></div>
+   </div>
+   <div id="libraryList"></div>
+  </div>
+ </section>
+ <section id="history" class="hidden">
+  <div class="panel"><h2>Trainingsverlauf</h2><p class="sub">Lokal auf diesem Gerät gespeichert.</p><div id="historyList"></div><div class="actions no-print"><button class="btn secondary" id="clearHistory">Verlauf löschen</button></div></div>
+ </section>
+ <section id="week" class="hidden"><div class="panel">
+  <h2>Wochenplanung</h2><p class="sub">Drei Einheiten aufeinander abstimmen und Schwerpunkte nicht zufällig verteilen.</p>
+  <div class="grid"><div class="field"><label>Woche ab</label><input id="weekDate" type="date"></div><div class="field"><label>Wochenziel</label><input id="weekGoal" placeholder="z. B. Fastbreak und Entscheidungen"></div></div>
+  <div id="weekDays"></div><div class="actions no-print"><button class="btn" id="saveWeek">Wochenplan speichern</button><button class="btn secondary" id="exportWeek">Wochenplan exportieren</button></div><div id="weekSaved" class="sub"></div>
+ </div></section>
+ <section id="players" class="hidden"><div class="panel">
+  <h2>Spielerentwicklung</h2><p class="sub">Profile und Ziele lokal auf diesem Gerät. Nur sachliche, kindgerechte Entwicklungsnotizen verwenden.</p>
+  <div class="grid"><div class="field"><label>Spielername / Kürzel</label><input id="pName" placeholder="z. B. Spieler 1"></div><div class="field"><label>Schwerpunkt</label><select id="pFocus"><option>Dribbling</option><option>Abschluss</option><option>Passen</option><option>Entscheidungen</option><option>Defense</option><option>Rebound</option><option>Spacing</option></select></div><div class="field"><label>Stärke</label><input id="pStrength" placeholder="Was klappt schon gut?"></div><div class="field"><label>Entwicklungsziel</label><input id="pGoal" placeholder="Konkretes nächstes Ziel"></div></div>
+  <div class="actions no-print"><button class="btn" id="addPlayer">Spielerprofil speichern</button></div><div id="playerList"></div>
+  <hr style="border-color:var(--line);margin:18px 0"><h2>Team-Auswertung</h2><div class="grid">
+  <div class="field"><label>Teamstärke</label><select id="teamStrength"><option>Fastbreak</option><option>1-gegen-1</option><option>Passspiel</option><option>Rebounding</option><option>Team-Defense</option><option>Abschluss</option></select></div>
+  <div class="field"><label>Entwicklungsfeld</label><select id="teamNeed"><option>Spacing</option><option>Entscheidungen</option><option>Abschluss</option><option>Ballverluste</option><option>Hilfeverteidigung</option><option>Rebounding</option></select></div>
+  <div class="field"><label>Beobachtung</label><input id="teamNote" placeholder="Konkrete Beobachtung aus dem Training"></div></div><button class="btn no-print" id="saveTeamNote">Teambeobachtung speichern</button><div id="teamNotes"></div>
+ </div></section>
+ <section id="match" class="hidden"><div class="panel">
+  <h2>Spieltag-Vorbereitung</h2><p class="sub">Kurze Checkliste für einen klaren Spieltagsablauf.</p>
+  <div id="matchChecklist"></div><div class="grid" style="margin-top:15px"><div class="field"><label>Unser Schwerpunkt</label><input id="matchFocus" placeholder="z. B. Rebound sichern und schnell umschalten"></div><div class="field"><label>Team-Kommando</label><input id="matchCall" placeholder="z. B. SPACE · ATTACK · SHARE"></div></div>
+  <div class="actions no-print"><button class="btn" id="saveMatchPrep">Spieltag speichern</button><button class="btn secondary" id="printMatch">Checkliste drucken</button></div><div id="matchPrepSaved" class="sub"></div>
+  <hr style="border-color:var(--line);margin:18px 0"><h2>Spielrotation · 8 × 5 Minuten</h2><p class="sub">Vier Spieler pro Achtel. Weise jedem Kind eine Hauptposition zu. Der Generator verteilt die 32 Einsatzplätze möglichst gleichmäßig und versucht, Center, Point Guard und Shooter in jedem Achtel abzudecken.</p>
+  <div class="statrow" style="margin:12px 0"><div class="stat"><b>8</b><span>Achtel</span></div><div class="stat"><b>5 min</b><span>pro Achtel</span></div><div class="stat"><b>4</b><span>Spieler gleichzeitig</span></div></div>
+  <div class="actions no-print" style="margin:8px 0 12px"><button class="btn secondary" id="addRotationPlayer" type="button">+ Kind hinzufügen</button><button class="btn secondary" id="clearRotationPlayers" type="button">Eingaben leeren</button></div>
+  <div id="rotationPlayers" class="grid"></div>
+  <div class="actions no-print"><button class="btn" id="makeRotation" type="button">Rotation generieren</button><button class="btn secondary" id="exportRotationXlsx" type="button" disabled>Excel exportieren (.xlsx)</button><button class="btn secondary" id="printRotation" type="button" disabled>Drucken / PDF</button></div>
+  <div id="rotationStatus" class="sub" style="margin-top:10px">Trage mindestens vier Kinder ein und wähle für jedes eine Position.</div><div id="rotationOutput"></div>
+ </div></section>
+ <section id="analysis" class="hidden"><div class="panel">
+  <h2>Spielanalyse</h2><p class="sub">Einfaches Beobachtungsprotokoll. Zahlen sind Hilfen, keine Bewertung einzelner Kinder.</p>
+  <div class="grid"><div class="field"><label>Gegner / Spiel</label><input id="opp" placeholder="Gegner oder Datum"></div><div class="field"><label>Ergebnis (optional)</label><input id="score" placeholder="z. B. 42:36"></div>
+  <div class="field"><label>Ballverluste</label><input id="turnovers" type="number" min="0" value="0"></div><div class="field"><label>Offensive Rebounds</label><input id="oreb" type="number" min="0" value="0"></div><div class="field"><label>Defensive Rebounds</label><input id="dreb" type="number" min="0" value="0"></div><div class="field"><label>Erfolgreiche Fastbreaks</label><input id="breaks" type="number" min="0" value="0"></div><div class="field"><label>Gute Korbattacken</label><input id="attacks" type="number" min="0" value="0"></div></div>
+  <div class="field" style="margin-top:12px"><label>Beobachtungen / nächster Trainingsschwerpunkt</label><textarea id="analysisNote" rows="3" placeholder="Was hat funktioniert? Was trainieren wir als Nächstes?"></textarea></div>
+  <button class="btn no-print" id="saveAnalysis" style="margin-top:12px">Spielanalyse speichern</button><div id="analysisList"></div>
+ </div></section>
+ <section id="custom" class="hidden"><div class="panel">
+  <h2>Eigene Übungen erstellen</h2><p class="sub">Eigene Spielformen ergänzen. Sie erscheinen danach in der Bibliothek und im Generator.</p>
+  <div class="grid"><div class="field"><label>Name</label><input id="cName" placeholder="Name der Übung"></div><div class="field"><label>Typ</label><select id="cKind"><option>Warm-up</option><option>Technik</option><option>1 gegen 1</option><option>2 gegen 2</option><option>3 gegen 3</option><option>Wettkampf</option><option>Transition</option></select></div><div class="field"><label>Spieler min.</label><input id="cMin" type="number" min="2" value="6"></div><div class="field"><label>Spieler max.</label><input id="cMax" type="number" min="2" value="12"></div><div class="field"><label>Level</label><select id="cLevel"><option>Einfach</option><option>Mittel</option><option>Anspruchsvoll</option></select></div><div class="field"><label>Material (Komma trennen)</label><input id="cMaterial" placeholder="Bälle, Hütchen, Leibchen"></div></div>
+  <div class="field" style="margin-top:12px"><label>Schwerpunkte (Komma trennen)</label><input id="cFocus" placeholder="Entscheidungen, Fastbreak"></div>
+  <div class="field" style="margin-top:12px"><label>Beschreibung</label><textarea id="cDesc" rows="2"></textarea></div><div class="field" style="margin-top:12px"><label>Aufbau</label><textarea id="cSetup" rows="2"></textarea></div><div class="field" style="margin-top:12px"><label>Coaching Points</label><textarea id="cCoach" rows="2"></textarea></div><div class="field" style="margin-top:12px"><label>Variation</label><textarea id="cVariation" rows="2"></textarea></div>
+  <button class="btn no-print" id="addCustom" style="margin-top:12px">Übung hinzufügen</button><div id="customStatus" class="sub"></div>
+  <hr style="border-color:var(--line);margin:20px 0">
+  <h2>Übungen als Datei importieren</h2>
+  <p class="sub">Schick mir externe Übungen hier im Chat. Ich mache daraus eine passende JSON-Datei. Diese Datei kannst du hier auswählen und importieren. Die Übungen landen danach in deiner Bibliothek und stehen dem Trainingsgenerator zur Verfügung.</p>
+  <div class="field"><label>Coach-Center-Datei auswählen (.json)</label><input id="importDrillFile" type="file" accept=".json,application/json"></div>
+  <div class="actions no-print">
+   <button class="btn" id="importDrills">Datei importieren</button>
+   <button class="btn secondary" id="exportDrills">Eigene Übungen exportieren</button>
+   <button class="btn secondary" id="downloadDrillTemplate">Vorlage herunterladen</button>
+  </div>
+  <div id="importStatus" class="sub" style="margin-top:10px">Erwartet wird eine Coach-Center-JSON-Datei. Bestehende Übungen werden nicht überschrieben.</div>
+  <div class="tiny">Importformat: Name, Schwerpunkt, Spielerzahl, Typ, Level, Beschreibung, Aufbau, Coaching Points, typische Fehler, Variation, Material und Hallenaufbau.</div>
+  <hr style="border-color:var(--line);margin:20px 0">
+  <h2>ChatGPT-Übergabe-Prompt</h2>
+  <p class="sub">Diesen Prompt kannst du in einem neuen Chat einfügen. Er erklärt ChatGPT das Coach-Center-Format, die Altersgruppe und wie importierbare Dateien erstellt werden sollen. Auch wenn ein Chat voll wird, kannst du damit in einem neuen Chat weitermachen.</p>
+  <div class="actions no-print">
+   <button class="btn" id="copyHandoffPrompt">Prompt kopieren</button>
+   <button class="btn secondary" id="downloadHandoffPrompt">Prompt als TXT speichern</button>
+  </div>
+  <div id="handoffPromptStatus" class="sub" style="margin-top:8px">Der Prompt enthält die Regeln für das JSON-Importformat und die Fortsetzung über mehrere Chats.</div>
+  <details style="margin-top:10px"><summary>Prompt anzeigen</summary><pre id="handoffPromptPreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1726;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:11px;color:var(--text);max-height:360px;overflow:auto"></pre></details>
+ </div></section>
+ <footer>U10.1 Coach Center · Version 0.6 · Spielrotation & Excel-Export · Fehlerkorrektur und Funktionscheck · Lokale Trainings- und Entwicklungsverwaltung · Trainingsideen immer an Hallengröße, Regeln und Leistungsstand anpassen.</footer>
+</div>
+<script>
+const drills = [
+{id:1,n:"Ampel-Attacke",focus:["Entscheidungen","Abschluss"],min:8,max:12,kind:"Reaktionsspiel",level:"Einfach",desc:"Alle dribbeln in einem Feld. Auf Grün attackieren sie einen freien Korb, auf Gelb stoppen und scannen sie, auf Rot sichern sie den Ball.",setup:"Alle Spieler mit Ball in einer Hälfte oder im markierten Feld. Zwei Körbe nutzen, wenn möglich.",coach:"Vor dem Losdribbeln Kopf hoch. Nach dem Signal freie Linie zum Korb finden. Kontrolliert abschließen.",mistakes:"Nur auf den Ball schauen; alle laufen zum selben Korb.",variation:"Ein Coach zeigt zusätzlich eine Zahl: Nur die entsprechende Gruppe darf attackieren."},
+{id:2,n:"1v1 – Vorteil lesen",focus:["Entscheidungen","Abschluss","Spacing"],min:4,max:12,kind:"1 gegen 1",level:"Mittel",desc:"Angreifer startet mit kleinem Vorteil. Er entscheidet: direkt zum Korb, Tempo wechseln oder Abstand herstellen.",setup:"Paare an Flügeln oder Baseline. Nach jedem Angriff Rollen tauschen, Gewinner bleibt maximal zwei Runden.",coach:"Erste Bewegung explosiv. Verteidiger lesen, nicht vorher festlegen. Ball schützen und mit Balance abschließen.",mistakes:"Angreifer dribbelt ohne Ziel; Verteidiger foult durch hektisches Greifen.",variation:"Startposition und Abstand variieren; maximal drei Dribblings."},
+{id:3,n:"2v1 – Pass oder Layup?",focus:["Entscheidungen","Fastbreak","Abschluss"],min:4,max:12,kind:"Überzahl",level:"Mittel",desc:"Zwei Angreifer laufen gegen einen Verteidiger. Der Ballführer bindet den Verteidiger und entscheidet zwischen Pass und eigenem Abschluss.",setup:"Dreiergruppen, Start an der Mittellinie. Nach jeder Aktion rotieren die Rollen.",coach:"Mit Tempo breit laufen. Verteidiger beobachten. Pass nicht zu früh und nicht zu spät spielen.",mistakes:"Beide Angreifer laufen nebeneinander; Ballführer passt ohne den Verteidiger zu binden.",variation:"Aus 2v1 wird nach Rückpass ein 2v2."},
+{id:4,n:"3v3 – Pass and Cut",focus:["Spacing","Pass-and-Cut","Entscheidungen"],min:6,max:12,kind:"3 gegen 3",level:"Mittel",desc:"Nach jedem Pass muss der Passgeber zum Korb schneiden. Die anderen füllen freie Positionen auf.",setup:"Halbfeld, drei Angreifer gegen drei Verteidiger. Bei 10–12 Spielern mehrere Teams bilden und kurze Spiele spielen.",coach:"Nach dem Pass sofort bewegen. Nicht in den Weg des Ballführers schneiden. Passfenster öffnen.",mistakes:"Alle stehen am Ball; zwei Spieler besetzen denselben Raum.",variation:"Punkt zählt doppelt, wenn ein Cut zu einem freien Abschluss führt."},
+{id:5,n:"Vier-Ecken-Spacing",focus:["Spacing","Pass-and-Cut"],min:6,max:12,kind:"Teamspiel",level:"Einfach",desc:"Vier Außenspieler halten breite Abstände. Nach Pass oder Cut wird eine freie Position aufgefüllt. Verteidiger stören aktiv.",setup:"4 Angreifer gegen 3 Verteidiger auf einer Halbfeldfläche. Nach 30–45 Sekunden wechseln.",coach:"Breit und tief stehen. Nicht zum Ball laufen. Nach dem Pass eine klare Anschlussaktion.",mistakes:"Ecken werden verlassen; Spieler kleben am Ball.",variation:"Nur ein Dribbling pro Ballbesitz oder Abschluss nach Cut."},
+{id:6,n:"3v2 zu 2v1 – Umschalten",focus:["Fastbreak","Entscheidungen","Defense"],min:6,max:12,kind:"Transition",level:"Anspruchsvoll",desc:"3 Angreifer spielen gegen 2 Verteidiger. Nach Abschluss oder Ballverlust geht es sofort in die Gegenrichtung: zwei neue Angreifer gegen einen Rückverteidiger.",setup:"Drei Reihen an der Mittellinie, zweite Gruppe wartet am anderen Ende. Schnell rotieren, Kontakt vermeiden.",coach:"Breite Laufwege. Früh nach vorne schauen. Nach Ballverlust sofort zurück sprinten und Korb schützen.",mistakes:"Alle laufen zum Ball; niemand sichert die Mitte.",variation:"Zusatzpunkt für einen Korb nach Pass oder für einen erfolgreichen Stopp in Unterzahl."},
+{id:7,n:"Rebound-Battle 2v2",focus:["Rebound","Defense"],min:4,max:8,kind:"Wettkampf",level:"Mittel",desc:"Coach wirft oder spielt den Ball an den Ring. Zwei Teams kämpfen um den Rebound und spielen direkt auf den gegenüberliegenden Korb.",setup:"Zwei Teams mit je zwei Spielern, weitere Teams rotieren nach jedem Ballbesitz.",coach:"Zum Gegenspieler finden, Körper zwischen Gegner und Korb bringen, Ball mit zwei Händen sichern und schnell umschalten.",mistakes:"Nur zum Ball springen; nach dem Rebound keine sichere Ballkontrolle.",variation:"Offensivrebound gibt einen Zusatzpunkt; danach muss ein Pass folgen."},
+{id:8,n:"Closeout & Contain",focus:["Defense","Entscheidungen"],min:4,max:10,kind:"Defense-Duell",level:"Mittel",desc:"Verteidiger startet aus der Hilfe und sprintet kontrolliert zum Pass-Empfänger. Danach 1v1, Ziel: vor dem Angreifer bleiben.",setup:"Dreiergruppen: Passgeber, Angreifer, Verteidiger. Nach jeder Aktion rotieren.",coach:"Sprinten, dann kurze Schritte. Hände aktiv, aber Abstand und Balance halten. Mitte schützen.",mistakes:"Zu schnell vorbeifliegen; mit ausgestreckten Armen foulen.",variation:"Angreifer darf direkt werfen oder attackieren, Verteidiger muss den Wurf contesten und Drive stoppen."},
+{id:9,n:"Layup-Staffel mit Entscheidung",focus:["Abschluss","Fastbreak"],min:6,max:12,kind:"Staffel / Wettkampf",level:"Einfach",desc:"Teams laufen im Fastbreak an. Coach zeigt links oder rechts an, auf welcher Seite abgeschlossen werden soll. Nach dem Abschluss Ball sichern und zurückpassen.",setup:"Zwei bis drei Teams an der Mittellinie, ein Ball pro Team. Genug Abstand zwischen den Laufwegen.",coach:"Letzte Schritte kontrollieren, Blick zum Ziel, Ball hoch und weich ans Brett. Nicht nur Geschwindigkeit zählt.",mistakes:"Zu hektisch abschließen; falscher Schritt-Rhythmus.",variation:"Vor dem Layup einen Pass einbauen oder mit schwacher Hand abschließen."},
+{id:10,n:"5v5 – Bonus für gute Entscheidungen",focus:["Entscheidungen","Spacing","Pass-and-Cut","Defense"],min:8,max:12,kind:"5 gegen 5",level:"Spielnah",desc:"Freies Spiel mit einer Zusatzregel: Bonuspunkt für einen freien Layup nach Pass-and-Cut oder für einen Extra-Pass zum freien Mitspieler.",setup:"Normales 5v5. Bei 10–12 Spielern mit kurzen Wechseln oder drei Teams spielen.",coach:"Nicht jeden Fehler stoppen. Nur kurz coachen: SPACE, CUT, ATTACK, SHARE. Gute Entscheidung loben, auch wenn der Wurf daneben geht.",mistakes:"Nur auf Punkte achten; zu viele Unterbrechungen durch den Coach.",variation:"Bedingung ändern: Korb zählt nur nach mindestens einem Cut oder einem Fastbreak."},
+{id:11,n:"Ballbesitz-König 3v3",focus:["Spacing","Entscheidungen","Defense"],min:6,max:12,kind:"3 gegen 3",level:"Mittel",desc:"3v3 auf einen Korb. Ein Team bleibt im Angriff, bis die Defense einen Stopp oder Rebound holt. Danach wird gewechselt.",setup:"Drei Teams bilden. Spiele auf 3 Punkte oder maximal 90 Sekunden begrenzen.",coach:"Ball schützen, freie Mitspieler erkennen, nach Pass bewegen. Defense spricht und hilft.",mistakes:"Angreifer dribbeln fest; Verteidiger schauen nur auf den Ball.",variation:"Angriff hat maximal 8 Sekunden oder drei Pässe vor dem Abschluss."},
+{id:12,n:"Pass-Fang-Finish",focus:["Abschluss","Pass-and-Cut"],min:4,max:12,kind:"Partnerübung",level:"Einfach",desc:"Spieler passen sich in Bewegung zu und schließen nach einem Pass in den Lauf mit Layup ab. Danach wechseln die Seiten.",setup:"Zwei Reihen pro Korb, ausreichend Bälle. Bei vielen Spielern an beiden Körben arbeiten.",coach:"Pass in den Lauf, Hände früh zeigen, Ball in Bewegung fangen und kontrolliert abschließen.",mistakes:"Auf den Pass warten statt zum Ball zu gehen; Laufweg kreuzt andere Paare.",variation:"Nach dem Pass folgt ein passiver, später aktiver Verteidiger."}
+];
+
+const extraDrills = [
+{id:13,n:"Farbendieb",focus:["Entscheidungen","Warm-up & Spaß"],min:6,max:12,kind:"Reaktionsspiel / Warm-up",level:"Einfach",desc:"Alle dribbeln frei. Der Coach ruft eine Farbe. Die Kinder suchen schnell ein passendes Hütchen oder eine farbige Linie und stoppen dort kontrolliert.",setup:"Vier Farben an den Hallenseiten markieren. Jeder hat einen Ball; ohne Hütchen können Hallenlinien genutzt werden.",coach:"Kopf hoch, Ball nah am Körper, beim Stoppen Gleichgewicht halten.",mistakes:"Alle dribbeln blind los oder stoßen zusammen.",variation:"Zwei Farben nacheinander rufen; bei einer Farbe nur mit der schwachen Hand dribbeln."},
+{id:14,n:"Kommando-Chaos",focus:["Entscheidungen","Warm-up & Spaß"],min:6,max:12,kind:"Reaktionsspiel / Warm-up",level:"Einfach",desc:"Alle dribbeln in einem Feld. Kommandos: Klatschen = Richtungswechsel, Pfiff = Stoppen, Zahl 2 = zwei tiefe Dribblings, Name eines Korbs = dorthin orientieren.",setup:"Feld mit klaren Grenzen. Alle mit Ball und genügend Abstand.",coach:"Erst hören, dann handeln. Blick regelmäßig vom Ball lösen.",mistakes:"Zu viele Kommandos auf einmal; Feld wird zu klein.",variation:"Ein Kind darf eine Runde lang Coach sein."},
+{id:15,n:"Schatzjäger",focus:["Warm-up & Spaß","Defense","Entscheidungen"],min:6,max:12,kind:"Fangspiel / Warm-up",level:"Einfach",desc:"In der Mitte liegen mehrere Bälle als Schätze. Teams dribbeln einzeln zum Schatzfeld, holen einen Ball und bringen ihn kontrolliert zur eigenen Schatzinsel.",setup:"Zwei bis drei Teams, je eine Sammelzone. Nur ein Spieler pro Team ist gleichzeitig unterwegs.",coach:"Kontrolliert dribbeln, freie Wege erkennen, Ball sicher ablegen.",mistakes:"Kinder kreuzen sich im engen Feld oder werfen Bälle.",variation:"Auf dem Rückweg muss die schwache Hand genutzt werden."},
+{id:16,n:"Dribbel-Polizei",focus:["Defense","Warm-up & Spaß","Entscheidungen"],min:6,max:12,kind:"Fangspiel / Warm-up",level:"Einfach",desc:"Ein bis zwei Polizisten ohne Ball versuchen, Dribbler durch leichtes Antippen an der Schulter zu stoppen. Wer angetippt wird, macht drei kontrollierte Dribblings am Rand und spielt weiter.",setup:"Begrenztes Feld, alle außer den Polizisten mit Ball. Kein Festhalten oder Wegschlagen.",coach:"Ball mit dem Körper abschirmen, Richtungswechsel nutzen, Abstand halten.",mistakes:"Zu wildes Rennen oder Schlagen nach dem Ball.",variation:"Polizisten dribbeln ebenfalls; sie dürfen nur mit der freien Hand antippen."},
+{id:17,n:"Insel-Hopping",focus:["Warm-up & Spaß","Entscheidungen"],min:6,max:12,kind:"Bewegungsspiel / Warm-up",level:"Einfach",desc:"Mehrere Reifen oder markierte Inseln liegen im Feld. Beim Signal dribbeln alle zu einer freien Insel und stoppen mit Balance. Niemand scheidet aus.",setup:"4–6 Inseln markieren, bei Bedarf mehr als eine Person pro Insel zulassen.",coach:"Vor dem Signal freie Inseln entdecken, kontrolliert abbremsen.",mistakes:"Zu wenige Inseln oder Ausscheiden lassen Kinder lange warten.",variation:"Auf einer Insel nur mit schwacher Hand dribbeln oder einen Sternschritt zeigen."},
+{id:18,n:"Roboter und Fernsteuerung",focus:["Warm-up & Spaß","Entscheidungen"],min:6,max:12,kind:"Partnerübung / Warm-up",level:"Einfach",desc:"Partner A ist der Roboter und dribbelt. Partner B gibt einfache Richtungs-Kommandos: vor, zurück, links, rechts, Stopp. Danach Rollen tauschen.",setup:"Paare mit je einem Ball, ausreichend Abstand zwischen Paaren.",coach:"Klare Kommandos, kleine kontrollierte Schritte, Blick nach vorne.",mistakes:"Zu schnelle oder widersprüchliche Kommandos.",variation:"Der Roboter muss auf ein visuelles Signal reagieren statt auf Worte."},
+{id:19,n:"Dribbel-Simon sagt",focus:["Warm-up & Spaß","Entscheidungen"],min:6,max:12,kind:"Reaktionsspiel / Warm-up",level:"Einfach",desc:"Wie 'Simon sagt': Nur wenn der Coach 'Simon sagt' davor setzt, wird die Bewegung ausgeführt. Beispiele: Handwechsel, Stoppen, Ball um die Hüfte führen.",setup:"Alle mit Ball in einem großen Feld.",coach:"Kommandos deutlich geben und Bewegungen sauber vormachen.",mistakes:"Zu komplizierte Tricks oder lange Wartezeiten.",variation:"Ein Spieler übernimmt die Ansagen; einfache Bewegungen bleiben im Vordergrund."},
+{id:20,n:"Musik-Stopp-Dribbling",focus:["Warm-up & Spaß","Abschluss"],min:6,max:12,kind:"Reaktionsspiel / Warm-up",level:"Einfach",desc:"Während Musik läuft, dribbeln alle frei. Bei Musikstopp machen sie einen sicheren Jump-Stop und halten den Ball fest. Danach geht es weiter.",setup:"Großes Feld, jeder mit Ball. Musik optional; Klatschen funktioniert genauso.",coach:"Kontrolliert stoppen, Füße stabil, Ball sichern.",mistakes:"Zu dicht nebeneinander dribbeln oder absichtlich rempeln.",variation:"Beim Stopp eine genannte Zahl mit Fingern zeigen, ohne den Ball zu verlieren."},
+{id:21,n:"Haifischbecken",focus:["Warm-up & Spaß","Defense","Entscheidungen"],min:6,max:12,kind:"Fangspiel / Warm-up",level:"Einfach",desc:"Ein bis zwei Haie stehen in einer markierten Mittelzone. Dribbler versuchen, von einer Grundlinie zur anderen zu kommen. Wer angetippt wird, wird in der nächsten Runde Hai.",setup:"Breites Feld und klare Laufwege. Haie tippen nur leicht an, kein Kontakt zum Ball.",coach:"Tempo wechseln, freie Lücken sehen, Ball schützen.",mistakes:"Zu viele Haie gleichzeitig oder zu schmales Feld.",variation:"Dribbler dürfen eine sichere Ausweichzone nutzen, aber nur kurz darin bleiben."},
+{id:22,n:"Zahlen-Staffel",focus:["Warm-up & Spaß","Fastbreak","Abschluss"],min:6,max:12,kind:"Staffel / Warm-up",level:"Einfach",desc:"Teams stehen in Reihen. Der Coach ruft eine Zahl; die entsprechenden Spieler dribbeln zur Linie, stoppen und kehren zurück. Punkte gibt es für Kontrolle, nicht nur Tempo.",setup:"Zwei bis drei Reihen, ein Ball pro Spieler oder pro Reihe. Nummern verteilen.",coach:"Sicher dribbeln, an der Linie kontrolliert wenden, Team anfeuern.",mistakes:"Starten bevor die Zahl gerufen wird oder in andere Reihen laufen.",variation:"Nach der Wendelinie einen Pass zum nächsten Spieler spielen."},
+{id:23,n:"Spiegel-Dribbling",focus:["Warm-up & Spaß","Entscheidungen"],min:4,max:12,kind:"Partnerübung / Warm-up",level:"Einfach",desc:"In Paaren führt ein Kind langsame Bewegungen und Richtungswechsel vor, das andere spiegelt sie beim Dribbling. Nach 30 Sekunden wechseln.",setup:"Paare gegenüber, je ein Ball, ausreichend Abstand.",coach:"Bewegungen klar und kontrolliert, Kopf hoch.",mistakes:"Zu schnelle Bewegungen oder zu großer Abstand.",variation:"Der Coach ruft Handwechsel oder Stopps ein."},
+{id:24,n:"Ball-Bingo",focus:["Warm-up & Spaß","Entscheidungen"],min:6,max:12,kind:"Reaktionsspiel / Warm-up",level:"Einfach",desc:"Der Coach nennt eine kleine Aufgabe: Handwechsel, Stop-and-go, Drehung, tiefe Dribblings oder Ball hochhalten. Teams sammeln für jede sauber erledigte Aufgabe einen Punkt.",setup:"Teams mit je 3–4 Spielern, jeder mit Ball. Aufgaben sichtbar oder mündlich ansagen.",coach:"Saubere Ausführung zählt, nicht die Geschwindigkeit.",mistakes:"Zu viele Aufgaben auf einmal oder schwierige Tricks verlangen.",variation:"Teams dürfen eine eigene einfache Aufgabe erfinden."},
+{id:25,n:"Käfig-Ausbruch 1v1",focus:["Entscheidungen","Abschluss","Defense"],min:4,max:12,kind:"1 gegen 1",level:"Mittel",desc:"Angreifer startet in einem markierten kleinen Feld und versucht, mit kontrolliertem Dribbling durch eines von zwei Toren zu entkommen. Verteidiger hält die Linie, ohne zu schubsen.",setup:"Mehrere kleine Felder oder ein Feld mit wechselnden Paaren. Tore mit Hütchen markieren.",coach:"Angreifer täuscht und wechselt Tempo; Verteidiger bleibt zwischen Angreifer und Tor.",mistakes:"Verteidiger greift nach dem Ball oder Angreifer rennt ohne Kontrolle.",variation:"Nach dem Ausbruch folgt ein Layup am Korb."},
+{id:26,n:"1v1 – Drei Startsignale",focus:["Entscheidungen","Abschluss","Defense"],min:4,max:12,kind:"1 gegen 1",level:"Mittel",desc:"Je nach Signal startet der Angreifer frontal, seitlich oder mit dem Rücken zum Korb. Er muss die Situation lesen und einen freien Weg finden.",setup:"Paare an mehreren Körben oder auf beiden Flügeln. Rollen nach jedem Angriff tauschen.",coach:"Erster Schritt zielgerichtet, Ball schützen, nicht in den Verteidiger hineinlaufen.",mistakes:"Startsignal wird ignoriert oder Angreifer dribbelt direkt in den Körper.",variation:"Verteidiger startet mit leichtem Positionsvorteil."},
+{id:27,n:"1v1 – Zwei Tore",focus:["Entscheidungen","Defense"],min:4,max:12,kind:"1 gegen 1",level:"Mittel",desc:"Angreifer versucht, durch eines von zwei Hütchentoren zu dribbeln. Verteidiger muss beide Wege verteidigen und den Angreifer vor sich halten.",setup:"Kleines Feld mit zwei Toren an einer Seite, Paare wechseln nach jeder Runde.",coach:"Angreifer schaut hoch und täuscht; Verteidiger bewegt die Füße und hält Abstand.",mistakes:"Zu große Felder oder unnötiger Körperkontakt.",variation:"Nach dem Torabschluss am Korb."},
+{id:28,n:"2v1 – Zwei Körbe",focus:["Entscheidungen","Fastbreak","Abschluss"],min:4,max:12,kind:"Überzahl",level:"Mittel",desc:"Zwei Angreifer starten gegen einen Verteidiger und können auf zwei kleine Zielzonen oder einen von zwei Körben abschließen. Sie müssen die freie Seite erkennen.",setup:"Halbfeld oder Querfeld, Startlinie markieren, Rollen rotieren.",coach:"Breit laufen, Verteidiger beobachten, Passfenster erkennen.",mistakes:"Beide laufen auf dieselbe Linie oder Pass wird ohne Blick gespielt.",variation:"Nach dem ersten Abschluss sofort Rollen tauschen."},
+{id:29,n:"2v2 – Pass zählt",focus:["Spacing","Pass-and-Cut","Entscheidungen"],min:4,max:12,kind:"2 gegen 2",level:"Mittel",desc:"2v2 auf einen Korb. Ein Korb zählt nur, wenn beide Angreifer zuvor den Ball berührt haben und sich nach einem Pass bewegt wurde.",setup:"Kleine Felder auf einen oder zwei Körbe, kurze Spiele bis 3 Punkte.",coach:"Nach dem Pass nicht stehen bleiben, Abstand halten und freie Räume nutzen.",mistakes:"Passpflicht wird zum Selbstzweck; Spieler bewegen sich nicht sinnvoll.",variation:"Bonuspunkt für einen Cut mit anschließendem Pass."},
+{id:30,n:"2v2 – Helfen und Zurück",focus:["Defense","Entscheidungen"],min:4,max:12,kind:"2 gegen 2",level:"Mittel",desc:"Angreifer versuchen zum Korb zu kommen. Verteidiger üben: Ball stoppen, kurz helfen und danach zum eigenen Gegenspieler zurückfinden.",setup:"2v2 auf einen Korb, Angreifer starten breit. Nach jeder Aktion Rollen tauschen.",coach:"Hilfe früh erkennen, laut kommunizieren, danach den eigenen Spieler wiederfinden.",mistakes:"Beide Verteidiger laufen zum Ball oder verlieren den Korb aus dem Blick.",variation:"Coach startet mit einem Pass, damit Verteidiger erst reagieren müssen."},
+{id:31,n:"3v3 – Endzonen-Basketball",focus:["Spacing","Entscheidungen","Pass-and-Cut"],min:6,max:12,kind:"3 gegen 3",level:"Einfach",desc:"Ein Punkt entsteht, wenn ein Mitspieler in einer Endzone angespielt wird und den Ball dort kontrolliert fängt. Kein Dribbling in die Endzone.",setup:"Querfeld mit zwei Endzonen. Teams zu dritt, bei mehr Spielern rotieren.",coach:"Breit machen, in freie Räume laufen, Pass im richtigen Moment spielen.",mistakes:"Alle laufen zum Ball oder stehen in der Endzone.",variation:"Vor dem Punkt muss mindestens ein Pass-and-Cut stattfinden."},
+{id:32,n:"3v3 – Drei Pässe, dann Angriff",focus:["Spacing","Pass-and-Cut","Entscheidungen"],min:6,max:12,kind:"3 gegen 3",level:"Mittel",desc:"Team versucht drei kontrollierte Pässe zu spielen und darf danach zum Korb attackieren. Defense darf aktiv stören.",setup:"3v3 auf einen Korb oder im Querfeld. Nach Ballgewinn wechselt der Besitz.",coach:"Passwinkel schaffen, nach dem Pass bewegen, freie Lücke erkennen.",mistakes:"Pässe zählen ohne Raumgewinn; Spieler stehen statisch.",variation:"Nur zwei Pässe nötig, wenn ein klarer Cut entsteht."},
+{id:33,n:"3v3 – Bonus für Extra-Pass",focus:["Spacing","Entscheidungen","Pass-and-Cut"],min:6,max:12,kind:"3 gegen 3",level:"Mittel",desc:"Normales 3v3. Ein Korb nach einem Extra-Pass zu einem freien Mitspieler zählt doppelt. Gute Entscheidungen werden auch ohne Treffer gelobt.",setup:"Drei Teams bilden, Spiele bis 3 oder 4 Punkte.",coach:"Vor dem Wurf noch einmal schauen, ob jemand freier steht.",mistakes:"Zu viele Pässe erzwingen oder offene Würfe verweigern.",variation:"Bonuspunkt für einen Pass nach einem Cut."},
+{id:34,n:"4v3 – Freie Ecke finden",focus:["Spacing","Entscheidungen","Pass-and-Cut"],min:6,max:12,kind:"Überzahl / Teamspiel",level:"Anspruchsvoll",desc:"Vier Angreifer spielen gegen drei Verteidiger. Ziel ist, die freie Seite zu finden und mit Pass oder Cut zum Abschluss zu kommen.",setup:"Halbfeld, 4 Angreifer außen starten, 3 Verteidiger kompakt. Nach 30–45 Sekunden wechseln.",coach:"Breite halten, Ball schnell bewegen, nicht alle zum Ball ziehen.",mistakes:"Angreifer stehen auf einer Linie oder passen ohne Vorteil.",variation:"Nach Ballgewinn dürfen Verteidiger auf den Gegenkorb kontern."},
+{id:35,n:"Fastbreak-Farbsignal",focus:["Fastbreak","Entscheidungen","Abschluss"],min:6,max:12,kind:"Transition / Reaktionsspiel",level:"Mittel",desc:"Drei Angreifer laufen im Fastbreak. Der Coach zeigt eine Farbe und damit die Seite, auf der der Abschluss erfolgen soll. Spieler müssen Laufwege anpassen.",setup:"Drei Reihen an der Mittellinie, ein Coach mit zwei Farbsignalen. Nach jedem Durchgang rotieren.",coach:"Breit laufen, Ballführer schaut nach vorne, Mitspieler bieten Passlinien an.",mistakes:"Alle laufen zum Ball oder passen zu spät.",variation:"Coach zeigt erst nach der Mittellinie das Signal."},
+{id:36,n:"Zurückverteidigen – Rettungsrennen",focus:["Fastbreak","Defense"],min:6,max:12,kind:"Transition / Wettkampf",level:"Mittel",desc:"Zwei Angreifer starten mit kleinem Vorsprung Richtung Korb. Ein Verteidiger startet dahinter und versucht, den Weg zum Korb zu erschweren, ohne von hinten zu schubsen oder zu schlagen.",setup:"Dreiergruppen, Startabstände klein halten, sichere Laufwege und klare Rotation.",coach:"Verteidiger sprintet zurück zum Korb und stellt sich in den Weg; Angreifer bleiben kontrolliert.",mistakes:"Riskante Kontakte von hinten oder zu große Startvorteile.",variation:"2 Angreifer gegen 2 Verteidiger mit verzögertem Start."},
+{id:37,n:"3v2 – Rebound und raus",focus:["Rebound","Fastbreak","Defense"],min:6,max:12,kind:"Transition / Rebound",level:"Mittel",desc:"Coach wirft auf den Korb. Zwei Verteidiger sichern den Rebound, drei Angreifer versuchen den Offensivrebound. Wer den Ball kontrolliert, spielt sofort in die Gegenrichtung.",setup:"Drei gegen zwei am Korb, weitere Spieler rotieren. Würfe nur aus kurzer, sicherer Distanz.",coach:"Ballflug verfolgen, Gegenspieler finden, Ball mit zwei Händen sichern.",mistakes:"Alle springen ohne Position oder stoßen beim Rebound.",variation:"Nach sicherem Rebound muss ein Outlet-Pass folgen."},
+{id:38,n:"Rebound-Reaktion",focus:["Rebound","Warm-up & Spaß"],min:6,max:12,kind:"Reaktionsspiel / Rebound",level:"Einfach",desc:"Coach lässt den Ball aus verschiedenen Richtungen aufspringen. Spieler reagieren, sichern ihn mit zwei Händen und passen zurück.",setup:"Kleine Gruppen um einen Coach, genügend Abstand und weiche, kontrollierte Zuspiele.",coach:"Zum Ball bewegen, mit zwei Händen sichern, stabil landen.",mistakes:"In andere Spieler hineinlaufen oder den Ball wegschlagen.",variation:"Nach dem Rebound zu einer aufgerufenen Farbe passen."},
+{id:39,n:"Rebound-Punktejagd",focus:["Rebound","Defense"],min:6,max:12,kind:"Wettkampf / Rebound",level:"Mittel",desc:"Zwei Teams sammeln Punkte für kontrollierte Rebounds. Nach jedem Rebound wird der Ball zum Coach zurückgespielt und die nächste Aktion startet.",setup:"Teams mit 2–3 Spielern, abwechselnd am Korb. Coach wirft kontrolliert an den Ring.",coach:"Früh Körperposition finden, Ball beobachten, sicher mit zwei Händen landen.",mistakes:"Nur springen statt Position zu suchen; unnötiges Schieben.",variation:"Offensiv- und Defensiv-Rebounds getrennt zählen."},
+{id:40,n:"Ball sichern – Outlet-Rennen",focus:["Rebound","Fastbreak"],min:6,max:12,kind:"Rebound / Transition",level:"Mittel",desc:"Nach einem Rebound muss der Spieler den Ball sichern und einen Mitspieler außen für den Outlet-Pass finden. Danach startet ein kurzer Fastbreak.",setup:"Dreiergruppen: Rebounder, Outlet-Spieler, Läufer. Nach jeder Aktion rotieren.",coach:"Ball erst sichern, dann schauen und passen. Outlet seitlich anbieten.",mistakes:"Unkontrollierter Pass direkt nach dem Sprung.",variation:"Ein passiver Verteidiger stört die Passlinie."},
+{id:41,n:"Pass-Tunnel",focus:["Pass-and-Cut","Warm-up & Spaß"],min:6,max:12,kind:"Teamspiel / Warm-up",level:"Einfach",desc:"Teams stehen in Reihen mit leicht gegrätschten Beinen. Der Ball wird kontrolliert durch den Tunnel nach hinten gerollt oder gepasst. Der letzte Spieler dribbelt nach vorne.",setup:"Zwei bis drei Teams, ein Ball pro Team, genügend Abstand zwischen Reihen.",coach:"Ball kontrolliert rollen, aufeinander achten, schnell aber sicher wechseln.",mistakes:"Bälle werfen oder Spieler drängeln.",variation:"Ball über Kopf nach hinten geben oder als Brustpass weiterleiten."},
+{id:42,n:"Kettenfangen mit Ball",focus:["Warm-up & Spaß","Defense"],min:6,max:12,kind:"Fangspiel / Warm-up",level:"Einfach",desc:"Ein Fänger versucht, andere leicht anzutippen. Wer gefangen wird, fasst sich mit dem Fänger an der Hand und bildet eine Kette. Die Kette bleibt langsam und koordiniert.",setup:"Großes Feld, ein Fänger. Bälle zunächst weglegen oder nur die freien Kinder dribbeln lassen.",coach:"Kette zusammenhalten, nicht ziehen, andere nicht einkesseln.",mistakes:"Zu schnelles Ziehen oder Stolpern in der Kette.",variation:"Nach jeder Runde neuen Fänger bestimmen; Basketball nur in der freien Phase."},
+{id:43,n:"Hütchen-Raub",focus:["Warm-up & Spaß","Entscheidungen"],min:6,max:12,kind:"Fangspiel / Warm-up",level:"Einfach",desc:"In der Mitte liegen Hütchen. Teams dribbeln nacheinander zur Mitte, nehmen ein Hütchen und bringen es zur eigenen Basis. Nach kurzer Zeit wird gezählt.",setup:"Zwei bis drei Teams, Hütchen in einer neutralen Zone. Ein Spieler pro Team unterwegs.",coach:"Kontrolliert dribbeln, Hütchen aufnehmen ohne andere zu kreuzen.",mistakes:"Hütchen werfen oder mehrere Kinder gleichzeitig in die Zone schicken.",variation:"Auf dem Rückweg schwache Hand oder Handwechsel einbauen."},
+{id:44,n:"Würfel-Workout als Spiel",focus:["Warm-up & Spaß","Abschluss"],min:6,max:12,kind:"Reaktionsspiel / Warm-up",level:"Einfach",desc:"Ein großer Würfel bestimmt eine kurze Basketball-Aufgabe: 1 = Stop-and-go, 2 = Handwechsel, 3 = Sternschritt, 4 = Ball um die Hüfte, 5 = Layup-Schrittfolge ohne Korb, 6 = freie Wahl.",setup:"Alle mit Ball in einem Feld. Würfel oder sechs nummerierte Karten nutzen.",coach:"Kurze Runden, saubere Bewegung, Aufgaben altersgerecht vormachen.",mistakes:"Zu lange Erklärungen oder zu viele Wiederholungen derselben Aufgabe.",variation:"Teams würfeln abwechselnd und sammeln gemeinsame Punkte."},
+{id:45,n:"Korbjäger",focus:["Abschluss","Warm-up & Spaß"],min:6,max:12,kind:"Wettkampf / Abschluss",level:"Einfach",desc:"Spieler sammeln Treffer aus kurzen, kindgerechten Wurfpositionen. Nach jedem Treffer wechseln sie zur nächsten Markierung. Kein Ausscheiden.",setup:"Zwei bis drei Gruppen an Körben, kurze Wurfabstände und ausreichend Bälle.",coach:"Gute Balance, weicher Wurf, Rebound sichern und Ball zurückgeben.",mistakes:"Zu weite Würfe oder lange Schlangen.",variation:"Teamziel statt Einzelwettkampf: gemeinsam zehn Treffer schaffen."},
+{id:46,n:"Schere-Stein-Papier-Dribbling",focus:["Warm-up & Spaß","Entscheidungen"],min:6,max:12,kind:"Partnerübung / Warm-up",level:"Einfach",desc:"Paare dribbeln aufeinander zu, stoppen mit Abstand und spielen Schere-Stein-Papier. Gewinner dribbelt zur nächsten Linie, beide starten danach neu.",setup:"Mehrere Paarbahnen, je ein Ball pro Kind. Klare Stopplinie markieren.",coach:"Vor der Linie abbremsen, Abstand halten, nach dem Spiel kontrolliert starten.",mistakes:"Zusammenstoßen oder zu weit in die Bahn des Partners laufen.",variation:"Verlierer darf mit einem Handwechsel sofort Revanche fordern."},
+{id:47,n:"Team-Puzzle-Pass",focus:["Pass-and-Cut","Warm-up & Spaß","Entscheidungen"],min:6,max:12,kind:"Teamspiel / Warm-up",level:"Einfach",desc:"Jeder erfolgreiche Pass bringt das Team einen Schritt näher zu einer markierten Ziellinie. Nach dem Pass muss der Passgeber eine freie Position finden.",setup:"Teams zu 3–4 in einem Feld, ein Ball pro Team. Gegner zunächst passiv, später aktiv.",coach:"Zum Ball zeigen, Pass in Brusthöhe, nach dem Pass bewegen.",mistakes:"Passgeber bleibt stehen oder alle laufen zum Ball.",variation:"Nach jedem Pass muss ein anderer Spieler den Ball erhalten."},
+{id:48,n:"Nummern-Break 3v2",focus:["Fastbreak","Entscheidungen","Abschluss"],min:6,max:12,kind:"Transition / Überzahl",level:"Mittel",desc:"Coach ruft drei Nummern. Diese Angreifer starten gegen zwei Verteidiger und spielen einen schnellen, breiten Fastbreak.",setup:"Spieler nummerieren, Start an der Mittellinie. Verteidiger wechseln nach jeder Aktion.",coach:"Breite Laufwege, Ballführer liest Verteidiger, freie Mitspieler belohnen.",mistakes:"Spieler starten zu früh oder laufen alle in die Mitte.",variation:"Coach ruft erst nach dem ersten Pass die Verteidiger-Nummern."},
+{id:49,n:"Vier gewinnt – Passspiel",focus:["Spacing","Pass-and-Cut","Entscheidungen"],min:6,max:12,kind:"Teamspiel",level:"Mittel",desc:"Zwei Teams versuchen, vier Pässe am Stück zu spielen. Mit Ball darf nicht gelaufen werden; nach dem Pass muss ein neuer freier Raum gesucht werden.",setup:"Kleines Feld, 3v3 oder 4v4. Bei Ballgewinn wechselt der Besitz.",coach:"Freilaufen, Passlinien öffnen, Ball nicht festhalten.",mistakes:"Spieler verstecken sich hinter Verteidigern oder stehen zu eng.",variation:"Punkt zählt nur, wenn alle Teammitglieder mindestens einmal den Ball hatten."},
+{id:50,n:"Dribbel-Labyrinth",focus:["Entscheidungen","Warm-up & Spaß"],min:6,max:12,kind:"Technikspiel / Warm-up",level:"Einfach",desc:"Ein Feld mit mehreren breiten Hütchentoren wird zum Labyrinth. Alle dribbeln durch möglichst viele unterschiedliche Tore, ohne andere zu berühren.",setup:"Viele breite Tore verteilen, jeder mit Ball. Keine engen Sackgassen bauen.",coach:"Kopf hoch, Tempo anpassen, freie Tore erkennen.",mistakes:"Zu enge Tore oder alle wählen denselben Weg.",variation:"Coach nennt eine Farbe oder Seite, die als Nächstes durchdribbelt werden muss."},
+{id:51,n:"Schattenspiel 1v1 ohne Ball",focus:["Defense","Warm-up & Spaß"],min:4,max:12,kind:"Partnerübung / Warm-up",level:"Einfach",desc:"Ein Spieler bewegt sich ohne Ball seitlich im markierten Feld, der Partner bleibt in defensiver Grundstellung vor ihm. Nach 20 Sekunden wechseln.",setup:"Paare in kleinen Feldern, ohne Körperkontakt.",coach:"Kleine schnelle Schritte, Brust zum Partner, Abstand halten.",mistakes:"Beine kreuzen oder nach dem Partner greifen.",variation:"Der Angreifer dribbelt langsam, Verteidiger spiegelt die Richtung."},
+{id:52,n:"Stop-and-Go-Fangen",focus:["Warm-up & Spaß","Entscheidungen"],min:6,max:12,kind:"Fangspiel / Warm-up",level:"Einfach",desc:"Alle dribbeln in einem Feld. Ein Fänger versucht anzutippen. Auf das Signal 'Freeze' müssen alle sicher stoppen; der Fänger darf währenddessen niemanden fangen.",setup:"Ein Fänger, alle anderen mit Ball, großes Feld.",coach:"Kontrolliertes Dribbling, sichere Stopps, Blick hoch.",mistakes:"Rutschen oder abrupt in andere hineinlaufen.",variation:"Bei 'Go' nur mit der schwachen Hand starten."}
+];
+drills.push(...extraDrills);
+
+const $=id=>document.getElementById(id);
+let current=[];
+let history=[];
+let used=[];
+try { history=JSON.parse(localStorage.getItem("u101_history")||"[]"); if(!Array.isArray(history)) history=[]; } catch(e) { history=[]; }
+try { used=JSON.parse(localStorage.getItem("u101_used")||"[]"); if(!Array.isArray(used)) used=[]; } catch(e) { used=[]; }
+function selectedFocus(){return [...document.querySelectorAll('#focuses input:checked')].map(x=>x.value)}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function chooseDrill(focus,players,exclude=[]){let candidates=drills.filter(d=>d.min<=players&&d.max>=players&&!exclude.includes(d.id));if(!candidates.length)candidates=drills.filter(d=>!exclude.includes(d.id));candidates.sort((a,b)=>b.focus.filter(x=>focus.includes(x)).length-a.focus.filter(x=>focus.includes(x)).length);let top=candidates.slice(0,Math.min(5,candidates.length));return shuffle(top)[0]}
+function plan(){
+ const duration=+$("duration").value, players=Math.max(4,Math.min(15,+$("players").value||12)), play=$("play").value, focus=selectedFocus();
+ const gameTime=play==="very"?.62:play==="high"?.52:.4;
+ let slots=[{type:"Warm-up",mins:Math.round(duration*.12)},{type:"Skill / Entscheidung",mins:Math.round(duration*.18)},{type:"Kleinfeldspiel",mins:Math.round(duration*gameTime*.45)},{type:"Teamkonzept",mins:Math.round(duration*.2)},{type:"Abschlussspiel",mins:0}];
+ slots[4].mins=duration-slots.reduce((s,x)=>s+x.mins,0);
+ const categoryRules=[
+  d=>d.kind.includes("Reaktions")||d.kind.includes("Staffel")||d.kind.includes("Partner"),
+  d=>d.kind.includes("1 gegen 1")||d.kind.includes("Überzahl")||d.kind.includes("Defense-Duell"),
+  d=>d.kind.includes("3 gegen 3")||d.kind.includes("Wettkampf")||d.kind.includes("Teamspiel"),
+  d=>d.kind.includes("Transition")||d.kind.includes("Teamspiel")||d.kind.includes("3 gegen 3"),
+  d=>d.kind.includes("5 gegen 5")||d.kind.includes("3 gegen 3")||d.kind.includes("Wettkampf")
+ ];
+ let excluded=used.slice(-8), selected=[];
+ slots.forEach((s,i)=>{let options=drills.filter(d=>categoryRules[i](d)&&d.min<=players&&d.max>=players&&!excluded.includes(d.id)&&d.id!==selected[selected.length-1]?.id);if(!options.length)options=drills.filter(d=>d.min<=players&&d.max>=players&&!excluded.includes(d.id)&&d.id!==selected[selected.length-1]?.id);if(!options.length)options=drills.filter(d=>d.min<=players&&d.max>=players);options.sort((a,b)=>b.focus.filter(x=>focus.includes(x)).length-a.focus.filter(x=>focus.includes(x)).length);let d=shuffle(options.slice(0,Math.min(4,options.length)))[0];selected.push(d);excluded.push(d.id);});
+ current=selected.map((d,i)=>({...d,mins:slots[i].mins,slot:slots[i].type}));
+ renderPlan(duration,players,focus);
+}
+function drillHTML(d,i){return `<article class="drill"><div class="drilltop"><div><h3>${i+1}. ${d.n}</h3><div class="tags"><span class="tag">${d.slot||d.kind}</span><span class="tag">${d.kind}</span><span class="tag">${d.level}</span><span class="tag">${d.min}–${d.max} Spieler</span></div></div><div class="time">${d.mins||10} min</div></div><p>${d.desc}</p><details><summary>Aufbau & Coaching</summary><p><b>Aufbau:</b> ${d.setup}</p><p><b>Coaching Points:</b> ${d.coach}</p><p><b>Typische Fehler:</b> ${d.mistakes}</p><p><b>Variation:</b> ${d.variation}</p></details><div class="actions no-print"><button class="btn secondary small" onclick="swap(${i})">Übung austauschen</button></div></article>`}
+function renderPlan(duration,players,focus){$("output").innerHTML=`<div class="panel"><div class="session-head"><div><h2>Deine Trainingseinheit</h2><p class="sub">${players} Spieler · ${focus.join(", ")||"Allgemeine Entwicklung"} · Intensität: ${$("intensity").value}</p></div><div class="total">${duration} min</div></div><div class="statrow"><div class="stat"><b>${current.length}</b><span>Trainingsblöcke</span></div><div class="stat"><b>${players}</b><span>Spieler eingeplant</span></div><div class="stat"><b>${Math.round(current.filter(d=>d.kind.includes("3 gegen 3")||d.kind.includes("5 gegen 5")||d.kind.includes("Wettkampf")||d.kind.includes("Transition")).reduce((s,d)=>s+d.mins,0)/duration*100)}%</b><span>Spielnahe Blöcke*</span></div></div><p class="sub" style="margin-top:9px">*Grobe Orientierung, keine exakte Belastungs- oder Spielzeitmessung.</p><div id="drills">${current.map(drillHTML).join("")}</div><div class="actions no-print"><button class="btn" id="savePlan">Training speichern</button><button class="btn secondary" onclick="window.print()">Als PDF / Drucken</button></div></div>`;$("savePlan").onclick=savePlan}
+function swap(i){let usedIds=current.map(x=>x.id);let d=chooseDrill(selectedFocus(),+$("players").value,usedIds);if(!d)d=chooseDrill(selectedFocus(),+$("players").value,[]);current[i]={...d,mins:current[i].mins,slot:current[i].slot};$("drills").innerHTML=current.map(drillHTML).join("")}
+function savePlan(){let entry={date:new Date().toLocaleDateString("de-DE"),duration:+$("duration").value,players:+$("players").value,focus:selectedFocus(),drills:current.map(d=>({name:d.n,mins:d.mins,id:d.id}))};history.unshift(entry);history=history.slice(0,30);used.push(...current.map(d=>d.id));used=used.slice(-30);localStorage.setItem("u101_history",JSON.stringify(history));localStorage.setItem("u101_used",JSON.stringify(used));renderHistory();$("savePlan").textContent="Gespeichert ✓"}
+function renderLibrary(){let f=$("filter").value,c=$("countFilter").value,q=($("librarySearch")?.value||"").toLowerCase().trim();let list=drills.filter(d=>(!f||d.focus.includes(f))&&(!c||(c==="small"?d.min<=6:c==="medium"?d.min<=9&&d.max>=7:d.max>=10))&&(!q||[d.n,d.kind,d.desc,...d.focus].join(" ").toLowerCase().includes(q)));$("libraryList").innerHTML=`<p class="sub">${list.length} Spiele und Übungen angezeigt · insgesamt ${drills.length} in der Bibliothek</p>`+list.map(d=>`<div class="library-item"><div><strong>${d.n}</strong><small>${d.kind} · ${d.focus.join(", ")}</small></div><button class="btn secondary small" onclick="showDrill(${d.id})">Details</button></div>`).join("")||'<div class="empty">Keine Übungen für diesen Filter.</div>'}
+function showDrill(id){let d=drills.find(x=>x.id===id);$("libraryList").innerHTML=`<article class="drill"><h3>${d.n}</h3><div class="tags">${d.focus.map(x=>`<span class="tag">${x}</span>`).join("")}</div><p>${d.desc}</p><p><b>Aufbau:</b> ${d.setup}</p><p><b>Coaching:</b> ${d.coach}</p><p><b>Fehler:</b> ${d.mistakes}</p><p><b>Variation:</b> ${d.variation}</p><button class="btn secondary small" onclick="renderLibrary()">Zurück zur Bibliothek</button></article>`}
+function renderHistory(){$("historyList").innerHTML=history.length?history.map(h=>`<div class="library-item"><div><strong>${h.date} · ${h.duration} Minuten</strong><small>${h.players} Spieler · ${h.focus.join(", ")||"Allgemein"}<br>${h.drills.map(d=>d.name).join(" · ")}</small></div></div>`).join(""):'<div class="empty">Noch keine gespeicherten Trainings.</div>'}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["builder","library","history"].forEach(x=>$(x).classList.toggle("hidden",x!==b.dataset.tab));});
+$("generate").onclick=plan;$("reset").onclick=()=>{document.querySelectorAll('#focuses input').forEach(x=>x.checked=false);document.querySelector('#focuses input[value="Entscheidungen"]').checked=true;plan()};
+$("filter").onchange=renderLibrary;$("countFilter").onchange=renderLibrary;$("librarySearch").oninput=renderLibrary;$("clearHistory").onclick=()=>{if(confirm("Gesamten Trainingsverlauf auf diesem Gerät löschen?")){history=[];used=[];localStorage.removeItem("u101_history");localStorage.removeItem("u101_used");renderHistory()}};
+// Initialisierung erfolgt gesammelt am Ende, nachdem alle v0.3-Funktionen bereitstehen.
+
+// ===== Coach Center v0.3: erweiterte Funktionen =====
+const safeRead=(key, fallback)=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(e){return fallback}};
+const saveLocal=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let customDrills=safeRead("u101_custom",[]);
+let playerProfiles=safeRead("u101_players",[]);
+let teamObservations=safeRead("u101_team_notes",[]);
+let analyses=safeRead("u101_analyses",[]);
+let weekPlan=safeRead("u101_week",null);
+let matchPrep=safeRead("u101_matchprep",null);
+
+// Standardisierte Metadaten: Material/Hallenbedarf/Übungstypen für Filter und Planung.
+function enrichDrill(d){
+ const txt=(d.n+" "+d.kind+" "+d.desc+" "+d.setup).toLowerCase();
+ let materials=[];
+ if(/ball|dribbel|pass|wurf|korb|rebound|basketball/.test(txt))materials.push("Bälle");
+ if(/hütchen|hütchentor|markier|feld|linie|insel|tor /.test(txt))materials.push("Hütchen");
+ if(/team|gruppe|verteidiger|angreifer|fangen|staffel|leibchen/.test(txt))materials.push("Leibchen");
+ if(!materials.length)materials=["Ohne Ball"];
+ if(/würfel|musik|karte|farbwürfel/.test(txt))materials.push("Zusatzmaterial");
+ d.material=d.material||[...new Set(materials)];
+ d.court=d.court||(d.max>=10?"Ganze Halle":d.min>=6?"Ganzer Korb / halbe Halle":"Ein Korb / kleines Feld");
+ d.category=d.category||(/warm-up|fangspiel|reaktionsspiel|staffel|partnerübung/.test(txt)?"Warm-up":/wettkampf|spiel|teamspiel/.test(txt)?"Wettkampf":/1 gegen|überzahl|entscheidung/.test(txt)?"Entscheidung":"Technik");
+ d.level=d.level||"Mittel";
+ d.variation=d.variation||"Feldgröße, Zeit oder Anzahl der erlaubten Dribblings anpassen.";
+ return d;
+}
+drills.forEach(enrichDrill);
+customDrills.forEach(d=>{enrichDrill(d);if(!drills.some(x=>x.id===d.id))drills.push(d)});
+
+function materialTags(d){return (d.material||["Bälle"]).map(m=>`<span class="tag">🧰 ${esc(m)}</span>`).join("")}
+function allFocuses(){return ["Entscheidungen","Spacing","Abschluss","Fastbreak","Defense","Rebound","Pass-and-Cut","Warm-up & Spaß"]}
+function renderLibrary(){
+ const f=$("filter").value,c=$("countFilter").value,q=($("librarySearch")?.value||"").toLowerCase().trim();
+ const lv=$("levelFilter")?.value||"", court=$("courtFilter")?.value||"", mat=$("materialFilter")?.value||"", typ=$("typeFilter")?.value||"";
+ let list=drills.filter(d=>
+  (!f||d.focus.includes(f))&&
+  (!c||(c==="small"?d.min<=6:c==="medium"?d.min<=9&&d.max>=7:d.max>=10))&&
+  (!lv||d.level===lv)&&(!court||d.court===court)&&
+  (!mat||(d.material||[]).includes(mat))&&
+  (!typ||(typ==="Warm-up"?d.category==="Warm-up":typ==="Technik"?d.category==="Technik":typ==="Entscheidung"?d.category==="Entscheidung":d.category==="Wettkampf"))&&
+  (!q||[d.n,d.kind,d.desc,...d.focus,...(d.material||[])].join(" ").toLowerCase().includes(q))
+ );
+ $("libraryList").innerHTML=`<p class="sub">${list.length} von ${drills.length} Spielen und Übungen · Material-Tags zeigen, was du brauchst.</p>`+
+ list.map(d=>`<div class="library-item"><div style="min-width:0"><strong>${esc(d.n)}</strong><small>${esc(d.kind)} · ${esc(d.focus.join(", "))}</small><div class="pillrow">${materialTags(d)}<span class="tag">${esc(d.level)}</span><span class="tag">${esc(d.court)}</span></div></div><button class="btn secondary small" onclick="showDrill(${d.id})">Details</button></div>`).join("")||'<div class="empty">Keine Übungen für diese Filter. Filter lockern, bevor du dem Browser die Schuld gibst.</div>';
+}
+function showDrill(id){
+ const d=drills.find(x=>x.id===id);if(!d)return;
+ $("libraryList").innerHTML=`<article class="drill"><h3>${esc(d.n)}</h3><div class="tags">${d.focus.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}<span class="tag">${esc(d.level)}</span><span class="tag">${d.min}–${d.max} Spieler</span></div><div class="pillrow">${materialTags(d)}<span class="tag">${esc(d.court)}</span></div><p>${esc(d.desc)}</p><p><b>Aufbau:</b> ${esc(d.setup)}</p><p><b>Coaching:</b> ${esc(d.coach)}</p><p><b>Typische Fehler:</b> ${esc(d.mistakes||"Auf Abstände und kontrollierte Bewegungen achten.")}</p><p><b>Variation:</b> ${esc(d.variation)}</p><button class="btn secondary small" onclick="renderLibrary()">Zurück zur Bibliothek</button></article>`;
+}
+["levelFilter","courtFilter","materialFilter","typeFilter"].forEach(id=>$(id).addEventListener("change",renderLibrary));
+
+// Wochenplanung: drei aufeinander aufbauende Einheiten.
+function renderWeek(){
+ const days=[{name:"Einheit 1",hint:"Fundament / Technik"},{name:"Einheit 2",hint:"Entscheidungen / Überzahl"},{name:"Einheit 3",hint:"Wettkampf / Transfer"}];
+ $("weekDays").innerHTML=days.map((d,i)=>`<div class="daybox"><h3>${d.name} · ${d.hint}</h3><div class="grid"><div class="field"><label>Schwerpunkt</label><select id="wdFocus${i}">${allFocuses().map(x=>`<option ${weekPlan?.days?.[i]?.focus===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div><div class="field"><label>Trainingsziel</label><input id="wdGoal${i}" value="${esc(weekPlan?.days?.[i]?.goal||"")}" placeholder="Was sollen die Kinder lernen?"></div><div class="field"><label>Spielanteil</label><select id="wdPlay${i}"><option ${weekPlan?.days?.[i]?.play==="Normal"?"selected":""}>Normal</option><option ${weekPlan?.days?.[i]?.play==="Hoch"||!weekPlan?.days?.[i]?"selected":""}>Hoch</option><option ${weekPlan?.days?.[i]?.play==="Sehr hoch"?"selected":""}>Sehr hoch</option></select></div></div></div>`).join("");
+ $("weekDate").value=weekPlan?.date||new Date().toISOString().slice(0,10);$("weekGoal").value=weekPlan?.goal||"";
+}
+function collectWeek(){return {date:$("weekDate").value,goal:$("weekGoal").value,days:[0,1,2].map(i=>({focus:$("wdFocus"+i).value,goal:$("wdGoal"+i).value,play:$("wdPlay"+i).value}))}}
+$("saveWeek").onclick=()=>{weekPlan=collectWeek();saveLocal("u101_week",weekPlan);$("weekSaved").textContent="Wochenplan gespeichert ✓"};
+$("exportWeek").onclick=()=>{const w=collectWeek();downloadText("U10_Wochenplan.txt",`U10.1 Wochenplan ab ${w.date}\nWochenziel: ${w.goal}\n\n`+w.days.map((d,i)=>`${i+1}. Einheit\nSchwerpunkt: ${d.focus}\nZiel: ${d.goal}\nSpielanteil: ${d.play}`).join("\n\n"))};
+
+// Spielerprofile und Teambeobachtungen.
+function renderPlayers(){
+ $("playerList").innerHTML=playerProfiles.map((p,i)=>{const matches=drills.filter(d=>d.focus.includes(p.focus)||d.n.toLowerCase().includes(p.focus.toLowerCase())).slice(0,3);return `<div class="mini-card"><b>${esc(p.name)}</b><div class="tiny">Schwerpunkt: ${esc(p.focus)}</div><p><b>Stärke:</b> ${esc(p.strength||"Noch nicht eingetragen")}</p><p><b>Nächstes Ziel:</b> ${esc(p.goal||"Noch nicht eingetragen")}</p><p><b>Passende Trainingsideen:</b> ${matches.map(d=>esc(d.n)).join(" · ")||"Noch keine direkte Übereinstimmung"}</p><button class="btn secondary small no-print" onclick="deletePlayer(${i})">Profil löschen</button></div>`}).join("")||'<p class="sub">Noch keine Profile gespeichert.</p>';
+ $("teamNotes").innerHTML=teamObservations.map(n=>`<div class="mini-card"><b>${esc(n.date)} · Stärke: ${esc(n.strength)}</b><p>Entwicklungsfeld: ${esc(n.need)}</p><p>${esc(n.note)}</p></div>`).join("")||'<p class="sub">Noch keine Teambeobachtungen.</p>';
+}
+$("addPlayer").onclick=()=>{const name=$("pName").value.trim();if(!name){$("pName").focus();return}playerProfiles.push({name,focus:$("pFocus").value,strength:$("pStrength").value.trim(),goal:$("pGoal").value.trim()});saveLocal("u101_players",playerProfiles);["pName","pStrength","pGoal"].forEach(id=>$(id).value="");renderPlayers()};
+function deletePlayer(i){playerProfiles.splice(i,1);saveLocal("u101_players",playerProfiles);renderPlayers()}
+$("saveTeamNote").onclick=()=>{teamObservations.unshift({date:new Date().toLocaleDateString("de-DE"),strength:$("teamStrength").value,need:$("teamNeed").value,note:$("teamNote").value.trim()});saveLocal("u101_team_notes",teamObservations);$("teamNote").value="";renderPlayers()};
+
+// Spieltags-Checkliste, Rotation und Ausdruck.
+const checklistItems=["Bälle und Leibchen eingepackt","Trikots / passende Kleidung geprüft","Wasser und kurze Pausen eingeplant","Aufwärmen mit Ball vorbereitet","Ein klares Teamziel festgelegt","Defensivprinzip und Rückwärtsbewegung erinnert","Alle Kinder kennen Treffpunkt und Ablauf"];
+function renderMatch(){ $("matchChecklist").innerHTML=checklistItems.map((x,i)=>`<label class="checkline"><input type="checkbox" class="matchcheck" data-i="${i}" ${matchPrep?.checks?.[i]?"checked":""}>${x}</label>`).join("");$("matchFocus").value=matchPrep?.focus||"";$("matchCall").value=matchPrep?.call||""}
+$("saveMatchPrep").onclick=()=>{matchPrep={checks:[...document.querySelectorAll(".matchcheck")].map(x=>x.checked),focus:$("matchFocus").value,call:$("matchCall").value};saveLocal("u101_matchprep",matchPrep);$("matchPrepSaved").textContent="Spieltag-Vorbereitung gespeichert ✓"};
+$("printMatch").onclick=()=>window.print();
+// Spielrotation: acht feste Fünf-Minuten-Achtel mit vier Spielern.
+let generatedRotation=null;
+let rotationPlayerId=0;
+function addRotationPlayer(name="",position="Shooter"){
+ const row=document.createElement("div");row.className="field rotation-player-row";
+ const id=++rotationPlayerId;
+ row.innerHTML=`<label>Kind ${id}</label><div style="display:flex;gap:6px;align-items:center"><input class="rotation-player-name" aria-label="Spielername" placeholder="Name" value="${esc(name)}" style="flex:1;min-width:0"><select class="rotation-player-position" aria-label="Position" style="width:44%;min-width:0"><option ${position==="Center"?"selected":""}>Center</option><option ${position==="Point Guard"?"selected":""}>Point Guard</option><option ${position==="Shooter"?"selected":""}>Shooter</option></select><button class="btn secondary small rotation-remove" type="button" title="Kind entfernen">×</button></div>`;
+ row.querySelector(".rotation-remove").onclick=()=>{row.remove();labelRotationPlayers()};
+ $("rotationPlayers").appendChild(row);labelRotationPlayers();
+}
+function labelRotationPlayers(){[...document.querySelectorAll(".rotation-player-row")].forEach((r,i)=>r.querySelector("label").textContent=`Kind ${i+1}`)}
+for(let i=0;i<8;i++)addRotationPlayer();
+$("addRotationPlayer").onclick=()=>addRotationPlayer();
+$("clearRotationPlayers").onclick=()=>{ $("rotationPlayers").innerHTML="";rotationPlayerId=0;for(let i=0;i<8;i++)addRotationPlayer();generatedRotation=null;$("rotationOutput").innerHTML="";$("exportRotationXlsx").disabled=true;$("printRotation").disabled=true;$("rotationStatus").textContent="Eingaben geleert."};
+function getRotationPlayers(){
+ const players=[...document.querySelectorAll(".rotation-player-row")].map((r,i)=>({name:r.querySelector(".rotation-player-name").value.trim(),position:r.querySelector(".rotation-player-position").value,index:i})).filter(p=>p.name);
+ const seen=new Set(),dupes=[];
+ players.forEach(p=>{const key=p.name.toLocaleLowerCase("de");if(seen.has(key))dupes.push(p.name);seen.add(key)});
+ if(dupes.length)throw new Error("Namen doppelt eingetragen: "+[...new Set(dupes)].join(", "));
+ if(players.length<4)throw new Error("Du brauchst mindestens vier Kinder.");
+ if(players.length>24)throw new Error("Bitte höchstens 24 Kinder eintragen.");
+ return players;
+}
+function combinations(arr,k){
+ const out=[];function go(start,chosen){if(chosen.length===k){out.push([...chosen]);return}for(let i=start;i<=arr.length-(k-chosen.length);i++){chosen.push(arr[i]);go(i+1,chosen);chosen.pop()}}go(0,[]);return out;
+}
+function buildRotation(players){
+ const appearances=players.map(()=>0),lastPlayed=players.map(()=>-2),rotation=[];
+ const combos=combinations(players.map((p,i)=>i),4);
+ for(let period=0;period<8;period++){
+  let best=null,bestScore=Infinity;
+  for(const combo of combos){
+   const counts=combo.map(i=>appearances[i]),sum=counts.reduce((a,b)=>a+b,0);
+   const roles=new Set(combo.map(i=>players[i].position)).size;
+   const consecutive=combo.filter(i=>lastPlayed[i]===period-1).length;
+   const spread=Math.max(...counts)-Math.min(...counts);
+   const score=sum*1000+spread*50-roles*30+consecutive*5+Math.random()*0.001;
+   if(score<bestScore){bestScore=score;best=combo}
+  }
+  const selected=[...best].sort((a,b)=>{
+   const order={"Center":0,"Point Guard":1,"Shooter":2};
+   return order[players[a].position]-order[players[b].position]||players[a].name.localeCompare(players[b].name,"de");
+  }).map(i=>({name:players[i].name,position:players[i].position,index:i}));
+  rotation.push({period:period+1,start:period*5,end:(period+1)*5,players:selected,missing:["Center","Point Guard","Shooter"].filter(pos=>!selected.some(p=>p.position===pos))});
+  best.forEach(i=>{appearances[i]++;lastPlayed[i]=period});
+ }
+ return {periods:rotation,players:players.map((p,i)=>({...p,periods:rotation.filter(r=>r.players.some(x=>x.index===i)).map(r=>r.period),appearances:appearances[i],minutes:appearances[i]*5})),createdAt:new Date().toLocaleString("de-DE")};
+}
+function renderRotation(data){
+ const rows=data.periods.map(r=>`<div class="mini-card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${r.period}. Achtel</b><span class="tag">${r.start}:00–${r.end}:00 min</span></div><div class="grid" style="margin-top:8px">${r.players.map(p=>`<div class="stat"><b style="font-size:14px">${esc(p.name)}</b><span>${esc(p.position)}</span></div>`).join("")}</div>${r.missing.length?`<p class="tiny" style="color:var(--orange);margin-top:8px">Nicht vertreten: ${r.missing.join(", ")}</p>`:`<p class="tiny" style="color:var(--lime);margin-top:8px">Alle drei Positionen vertreten ✓</p>`}</div>`).join("");
+ const min=Math.min(...data.players.map(p=>p.minutes)),max=Math.max(...data.players.map(p=>p.minutes));
+ const summary=[...data.players].sort((a,b)=>a.name.localeCompare(b.name,"de")).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.position)}</td><td>${p.appearances}</td><td>${p.minutes} min</td><td>${p.periods.join(", ")}</td></tr>`).join("");
+ $("rotationOutput").innerHTML=`<div class="panel" style="margin-top:14px"><div class="session-head"><div><h2>Spielrotation</h2><p class="sub">${data.players.length} Kinder · 40 Minuten · 4 Spieler pro Achtel</p></div><div class="total">8 × 5</div></div><div class="statrow"><div class="stat"><b>${min}–${max}</b><span>Spielminuten pro Kind</span></div><div class="stat"><b>${data.periods.filter(r=>!r.missing.length).length}/8</b><span>Achtel mit allen Positionen</span></div><div class="stat"><b>${max-min} min</b><span>Unterschied in der Spielzeit</span></div></div><h3 style="margin:18px 0 8px">Einteilung nach Achteln</h3>${rows}<h3 style="margin:18px 0 8px">Spielzeitübersicht</h3><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Name</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Position</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Achtel</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Spielzeit</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Einsatz</th></tr></thead><tbody>${summary}</tbody></table></div><p class="tiny" style="margin-top:12px">Automatische, möglichst gleichmäßige Verteilung. Die Position ist eine Zuordnung zur Teamabdeckung, keine feste Positionsbindung.</p></div>`;
+}
+$("makeRotation").onclick=()=>{
+ try{
+  const players=getRotationPlayers();generatedRotation=buildRotation(players);renderRotation(generatedRotation);
+  $("exportRotationXlsx").disabled=false;$("printRotation").disabled=false;
+  const min=Math.min(...generatedRotation.players.map(p=>p.minutes)),max=Math.max(...generatedRotation.players.map(p=>p.minutes));
+  $("rotationStatus").textContent=`Rotation erstellt: ${players.length} Kinder, Spielzeit ${min}–${max} Minuten pro Kind.`;
+ }catch(e){generatedRotation=null;$("exportRotationXlsx").disabled=true;$("printRotation").disabled=true;$("rotationStatus").textContent=e.message;$("rotationOutput").innerHTML=""}
+};
+async function loadXLSX(){
+ if(window.XLSX)return window.XLSX;
+ await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";script.onload=resolve;script.onerror=()=>reject(new Error("Excel-Bibliothek konnte nicht geladen werden. Prüfe die Internetverbindung."));document.head.appendChild(script)});
+ return window.XLSX;
+}
+$("exportRotationXlsx").onclick=async()=>{
+ if(!generatedRotation)return;
+ const btn=$("exportRotationXlsx");btn.disabled=true;btn.textContent="Erstelle Excel …";
+ try{
+  const XLSX=await loadXLSX();
+  const sheetRows=[["Achtel","Zeit","Spieler 1","Position 1","Spieler 2","Position 2","Spieler 3","Position 3","Spieler 4","Position 4","Fehlende Positionen"]];
+  generatedRotation.periods.forEach(r=>{const row=[r.period,`${r.start}:00–${r.end}:00`];r.players.forEach(p=>row.push(p.name,p.position));row.push(r.missing.join(", ")||"Keine");sheetRows.push(row)});
+  const summary=[["Name","Hauptposition","Achtel","Spielzeit (Minuten)","Eingesetzt in"]];
+  generatedRotation.players.slice().sort((a,b)=>a.name.localeCompare(b.name,"de")).forEach(p=>summary.push([p.name,p.position,p.appearances,p.minutes,p.periods.join(", ")]));
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(sheetRows),ws2=XLSX.utils.aoa_to_sheet(summary);
+  ws["!cols"]=[{wch:9},{wch:18},{wch:20},{wch:15},{wch:20},{wch:15},{wch:20},{wch:15},{wch:20},{wch:15},{wch:24}];ws2["!cols"]=[{wch:22},{wch:18},{wch:10},{wch:20},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,ws,"Spielrotation");XLSX.utils.book_append_sheet(wb,ws2,"Spielzeit");
+  XLSX.writeFile(wb,"BG_Bonn_U10_1_Spielrotation.xlsx");$("rotationStatus").textContent="Excel-Datei wurde erstellt.";
+ }catch(e){$("rotationStatus").textContent=e.message}
+ finally{btn.disabled=false;btn.textContent="Excel exportieren (.xlsx)"}
+};
+$("printRotation").onclick=()=>window.print();
+
+// Spielanalyse.
+function renderAnalyses(){$("analysisList").innerHTML=analyses.map(a=>`<div class="mini-card"><b>${esc(a.date)} · ${esc(a.opponent)}</b><p>Ergebnis: ${esc(a.score||"—")} · Ballverluste: ${a.turnovers} · OR: ${a.oreb} · DR: ${a.dreb} · Fastbreaks: ${a.breaks} · Korbattacken: ${a.attacks}</p><p>${esc(a.note)}</p></div>`).join("")||'<p class="sub">Noch keine Spiele analysiert.</p>'}
+$("saveAnalysis").onclick=()=>{analyses.unshift({date:new Date().toLocaleDateString("de-DE"),opponent:$("opp").value.trim()||"Spiel",score:$("score").value.trim(),turnovers:+$("turnovers").value,oreb:+$("oreb").value,dreb:+$("dreb").value,breaks:+$("breaks").value,attacks:+$("attacks").value,note:$("analysisNote").value.trim()});saveLocal("u101_analyses",analyses);renderAnalyses();$("analysisNote").value=""};
+
+// Eigene Übungen: werden lokal gespeichert, in Bibliothek und Generator verfügbar.
+$("addCustom").onclick=()=>{
+ const name=$("cName").value.trim();if(!name){$("cName").focus();return}
+ const focus=$("cFocus").value.split(",").map(x=>x.trim()).filter(Boolean);const material=$("cMaterial").value.split(",").map(x=>x.trim()).filter(Boolean);
+ const d={id:Date.now(),n:name,focus:focus.length?focus:["Entscheidungen"],min:Math.min(Math.max(2,+$("cMin").value||6),Math.max(2,+$("cMax").value||12)),max:Math.max(2,+$("cMin").value||6,+$("cMax").value||12),kind:$("cKind").value,level:$("cLevel").value,desc:$("cDesc").value.trim(),setup:$("cSetup").value.trim(),coach:$("cCoach").value.trim(),mistakes:"Auf Sicherheit, Abstände und altersgerechte Regeln achten.",variation:$("cVariation").value.trim()||"Feldgröße oder Regel leicht verändern.",material:material.length?material:["Bälle"],court:"Ganzer Korb / halbe Halle",category:$("cKind").value==="Warm-up"?"Warm-up":$("cKind").value==="Wettkampf"?"Wettkampf":$("cKind").value.includes("gegen")?"Entscheidung":"Technik"};
+ enrichDrill(d);customDrills.push(d);drills.push(d);saveLocal("u101_custom",customDrills);$("customStatus").textContent="Übung hinzugefügt ✓ Sie ist jetzt in der Bibliothek verfügbar.";["cName","cMaterial","cFocus","cDesc","cSetup","cCoach","cVariation"].forEach(id=>$(id).value="");renderLibrary();
+};
+
+// Import/Export: ChatGPT kann externe Übungsbeschreibungen in dieses JSON-Format umwandeln.
+const COACH_FILE_FORMAT="u10-coach-center-exercises";
+function makeCoachFile(items){
+ return {format:COACH_FILE_FORMAT,version:1,createdAt:new Date().toISOString(),exercises:items.map(d=>({
+  name:d.n,focus:d.focus,minPlayers:d.min,maxPlayers:d.max,type:d.kind,level:d.level||"Mittel",
+  description:d.desc,setup:d.setup,coachingPoints:d.coach,commonMistakes:d.mistakes||"",
+  variation:d.variation||"",material:d.material||["Bälle"],court:d.court||"Ganzer Korb / halbe Halle",
+  category:d.category||"Technik"
+ }))};
+}
+function downloadJson(filename,obj){
+ const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function normalizeImportedExercise(raw,index){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))throw new Error(`Übung ${index+1}: kein gültiges Objekt.`);
+ const pick=(a,b)=>raw[a]??raw[b];
+ const name=String(pick("name","n")||"").trim();
+ const description=String(pick("description","desc")||"").trim();
+ const setup=String(raw.setup||"").trim();
+ const coaching=String(pick("coachingPoints","coach")||"").trim();
+ if(!name||!description||!setup||!coaching)throw new Error(`Übung ${index+1}: Name, Beschreibung, Aufbau und Coaching Points müssen ausgefüllt sein.`);
+ const min=Math.max(2,Math.min(30,Number(pick("minPlayers","min")??6)));
+ const max=Math.max(min,Math.min(30,Number(pick("maxPlayers","max")??12)));
+ const list=v=>Array.isArray(v)?v.map(x=>String(x).trim()).filter(Boolean):String(v||"").split(",").map(x=>x.trim()).filter(Boolean);
+ const focus=list(raw.focus);const material=list(raw.material);
+ const kind=String(pick("type","kind")||"Technik");
+ const category=String(raw.category||(kind.toLowerCase().includes("warm")?"Warm-up":kind.toLowerCase().includes("wettkampf")?"Wettkampf":kind.match(/1v1|2v2|3v3|gegen|überzahl/i)?"Entscheidung":"Technik"));
+ return enrichDrill({
+  id:Date.now()+index+Math.floor(Math.random()*1000),n:name,focus:focus.length?focus:["Entscheidungen"],
+  min,max,kind,level:String(raw.level||"Mittel"),desc:description,setup,coach:coaching,
+  mistakes:String(pick("commonMistakes","mistakes")||"Auf Sicherheit, Abstände und altersgerechte Regeln achten."),
+  variation:String(raw.variation||"Feldgröße, Zeit oder Entscheidungsoption altersgerecht anpassen."),
+  material:material.length?material:["Bälle"],court:String(raw.court||"Ganzer Korb / halbe Halle"),category
+ });
+}
+$("importDrills").onclick=async()=>{
+ const file=$("importDrillFile").files?.[0];
+ if(!file){$("importStatus").textContent="Bitte zuerst eine JSON-Datei auswählen.";return}
+ try{
+  const data=JSON.parse(await file.text());
+  if(data.format!==COACH_FILE_FORMAT||!Array.isArray(data.exercises))throw new Error("Das ist keine gültige U10.1-Coach-Center-Datei. Bitte die Datei verwenden, die ich dir hier im Chat erstelle.");
+  if(!data.exercises.length)throw new Error("Die Datei enthält keine Übungen.");
+  const incoming=data.exercises.map(normalizeImportedExercise);
+  const known=new Set(drills.map(d=>d.n.trim().toLowerCase()));
+  const fresh=incoming.filter(d=>!known.has(d.n.trim().toLowerCase()));
+  if(!fresh.length){$("importStatus").textContent=`Keine neuen Übungen importiert. ${incoming.length} Übung(en) waren bereits vorhanden.`;return}
+  const previous=[...customDrills];
+  customDrills.push(...fresh);drills.push(...fresh);
+  try{saveLocal("u101_custom",customDrills)}catch(storageError){
+   customDrills=previous;fresh.forEach(d=>{const ix=drills.findIndex(x=>x.id===d.id);if(ix>=0)drills.splice(ix,1)});
+   throw new Error("Der lokale Speicher ist voll. Exportiere zuerst deine eigenen Übungen als Sicherung und entferne nicht benötigte Browserdaten.");
+  }
+  $("importStatus").textContent=`Import erfolgreich: ${fresh.length} neue Übung(en) hinzugefügt. ${incoming.length-fresh.length} Duplikat(e) übersprungen.`;
+  $("importDrillFile").value="";renderLibrary();renderPlayers();
+ }catch(e){$("importStatus").textContent="Import fehlgeschlagen: "+e.message}
+};
+$("exportDrills").onclick=()=>{
+ if(!customDrills.length){$("importStatus").textContent="Es gibt noch keine eigenen oder importierten Übungen zum Exportieren.";return}
+ downloadJson("U10_1_CoachCenter_Eigene_Uebungen.json",makeCoachFile(customDrills));
+ $("importStatus").textContent=`${customDrills.length} eigene/importierte Übung(en) exportiert.`;
+};
+$("downloadDrillTemplate").onclick=()=>downloadJson("U10_1_CoachCenter_Vorlage.json",{
+ format:COACH_FILE_FORMAT,version:1,exercises:[{
+  name:"Beispielübung",focus:["Entscheidungen","Fastbreak"],minPlayers:6,maxPlayers:12,
+  type:"2 gegen 1",level:"Mittel",description:"Kurze Beschreibung der Übung.",
+  setup:"Aufbau in der Halle und Startpositionen beschreiben.",
+  coachingPoints:"Worauf soll der Trainer achten?",
+  commonMistakes:"Häufige Fehler der Kinder.",variation:"Eine einfachere oder schwierigere Variante.",
+  material:["Bälle","Hütchen","Leibchen"],court:"Ganzer Korb / halbe Halle",category:"Entscheidung"
+ }]
+});
+
+
+// Nützliche Exportfunktion ohne Server.
+function downloadText(filename,text){const blob=new Blob([text],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
+// Trainingsziele und Wochenpläne können als Text exportiert werden.
+function savePlan(){
+ const entry={date:new Date().toLocaleDateString("de-DE"),duration:+$("duration").value,players:+$("players").value,focus:selectedFocus(),goal:$("sessionGoal")?.value||"",drills:current.map(d=>({name:d.n,mins:d.mins,id:d.id}))};
+ history.unshift(entry);history=history.slice(0,40);used.push(...current.map(d=>d.id));used=used.slice(-60);
+ saveLocal("u101_history",history);saveLocal("u101_used",used);renderHistory();$("savePlan").textContent="Gespeichert ✓";
+}
+function renderHistory(){
+ $("historyList").innerHTML=history.length?history.map((h,i)=>`<div class="library-item"><div><strong>${esc(h.date)} · ${h.duration} Minuten</strong><small>${h.players} Spieler · ${esc((h.focus||[]).join(", ")||"Allgemein")}<br>${(h.drills||[]).map(d=>esc(d.name)).join(" · ")}${h.goal?`<br>Ziel: ${esc(h.goal)}`:""}</small></div><button class="btn secondary small" onclick="reuseHistory(${i})">Wiederverwenden</button></div>`).join(""):'<div class="empty">Noch keine gespeicherten Trainings.</div>';
+}
+function reuseHistory(i){const h=history[i];if(!h)return;$("duration").value=String(h.duration);$("players").value=h.players;document.querySelectorAll('#focuses input').forEach(x=>x.checked=(h.focus||[]).includes(x.value));plan();}
+
+// Generator-Upgrade: Übungswiederholungen vermeiden, Material direkt im Trainingsplan zeigen.
+function renderPlan(duration,players,focus){
+ const gamePct=Math.round(current.filter(d=>/3 gegen 3|5 gegen 5|Wettkampf|Transition|Teamspiel/i.test(d.kind)).reduce((a,d)=>a+d.mins,0)/duration*100);
+ $("output").innerHTML=`<div class="panel"><div class="session-head"><div><h2>Deine Trainingseinheit</h2><p class="sub">${players} Spieler · ${esc(focus.join(", ")||"Allgemeine Entwicklung")} · Intensität: ${esc($("intensity").value)}</p></div><div class="total">${duration} min</div></div>
+ <div class="field no-print" style="margin:12px 0"><label>Konkretes Trainingsziel</label><input id="sessionGoal" placeholder="z. B. nach Pass sofort zum Korb cutten"></div>
+ <div class="statrow"><div class="stat"><b>${current.length}</b><span>Trainingsblöcke</span></div><div class="stat"><b>${players}</b><span>Spieler eingeplant</span></div><div class="stat"><b>${gamePct}%</b><span>Spielnahe Blöcke*</span></div></div>
+ <p class="sub" style="margin-top:9px">*Grobe Orientierung, keine exakte Belastungs- oder Spielzeitmessung.</p><div id="drills">${current.map(drillHTML).join("")}</div>
+ <div class="actions no-print"><button class="btn" id="savePlan">Training speichern</button><button class="btn secondary" onclick="window.print()">Als PDF / Drucken</button></div></div>`;
+ $("savePlan").onclick=savePlan;
+}
+function drillHTML(d,i){
+ return `<article class="drill"><div class="drilltop"><div><h3>${i+1}. ${esc(d.n)}</h3><div class="tags"><span class="tag">${esc(d.slot||d.kind)}</span><span class="tag">${esc(d.kind)}</span><span class="tag">${esc(d.level)}</span><span class="tag">${d.min}–${d.max} Spieler</span></div></div><div class="time">${d.mins||10} min</div></div><div class="pillrow">${materialTags(d)}<span class="tag">${esc(d.court)}</span></div><p>${esc(d.desc)}</p><details><summary>Aufbau & Coaching</summary><p><b>Aufbau:</b> ${esc(d.setup)}</p><p><b>Coaching Points:</b> ${esc(d.coach)}</p><p><b>Typische Fehler:</b> ${esc(d.mistakes||"Auf sichere Abstände und kontrollierte Bewegungen achten.")}</p><p><b>Variation:</b> ${esc(d.variation)}</p></details><div class="actions no-print"><button class="btn secondary small" onclick="swap(${i})">Übung austauschen</button></div></article>`;
+}
+// Zusätzliche Übungsvarianten auf Knopfdruck, ohne die Basisübung zu überschreiben.
+function addVariantNote(d){return d.variation||"Feld verkleinern/vergrößern, Zeitlimit verändern oder eine zusätzliche Entscheidungsoption ergänzen."}
+
+// Tabs inklusive neuer Bereiche.
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
+ ["builder","library","history","week","players","match","analysis","custom"].forEach(x=>$(x).classList.toggle("hidden",x!==b.dataset.tab));
+});
+renderWeek();renderPlayers();renderMatch();renderAnalyses();renderLibrary();renderHistory();plan();
+
+
+// Dauerhafter Übergabe-Prompt für neue Chats und Chat-Limit-Fortsetzungen.
+const HANDOFF_PROMPT = `Du bist mein Basketball-Co-Trainer und Übungs-Aufbereiter für das U10.1 Coach Center der BG Bonn.
+
+KONTEXT
+- Zielgruppe: Kinder von 7 bis 10 Jahren, leistungsorientierte U10.1 in der Jugend-Oberliga.
+- Die Übungen müssen altersgerecht, sicher, spielerisch und mit viel Bewegung/Ballkontakten gestaltet sein.
+- Bevorzuge kurze Erklärungen, wenig Wartezeit, einfache Regeln und möglichst wenig Zusatzmaterial.
+- Vermeide unnötigen Körperkontakt, gefährliche Fangspiel-Regeln und Übungen, bei denen Kinder absichtlich in Verteidiger hineinlaufen.
+- Basketball-Schwerpunkte: Fastbreak, Korbattacke, Pass-and-Cut, Spacing, Entscheidungen, 1-gegen-1, Überzahl, Defense, Rebounding und Teamspiel.
+- Es geht darum, externe Übungen aus Texten, Screenshots, Videos oder Links so aufzubereiten, dass ich sie in mein Coach Center importieren kann.
+
+DEINE AUFGABE
+1. Analysiere jede Übung, die ich dir schicke. Wenn sie aus einem Link oder Video nicht zuverlässig erkennbar ist, sage klar, welche Information fehlt. Erfinde keine Details.
+2. Passe die Formulierung an U10-Kinder und unsere Trainingspraxis an, ohne die eigentliche Idee der Übung zu verfälschen.
+3. Gib jeder Übung eine klare Struktur: Name, Schwerpunkt(e), Spielerzahl min/max, Typ, Level, Beschreibung, Aufbau, Coaching Points, typische Fehler, Variation, Material und Hallenaufbau.
+4. Material konkret und knapp angeben, z. B. Bälle, Hütchen, Leibchen, Zusatzmaterial oder ohne Ball. Nur Material nennen, das wirklich gebraucht wird.
+5. Schreibe die Übung so, dass ein Trainer sie direkt in der Halle durchführen kann.
+6. Erkenne Dubletten anhand des Übungsnamens und der Übungsidee. Weise mich auf mögliche Dubletten hin.
+7. Wenn ich mehrere Übungen schicke, bearbeite sie gesammelt. Bei vielen Übungen lieber mehrere saubere Dateien/Teilmengen als eine fehlerhafte oder abgeschnittene Datei.
+
+WICHTIG: COACH-CENTER-IMPORTFORMAT
+Wenn ich sage „Datei erstellen“, „Export erstellen“ oder „fertig zum Import“, gib eine gültige JSON-Datei als herunterladbare Datei aus, wenn Dateierstellung verfügbar ist. Erzeuge eine .json-Datei und nicht nur einen Codeblock. Die Datei muss exakt diese Struktur haben:
+
+{
+  "format": "u10-coach-center-exercises",
+  "version": 1,
+  "createdAt": "ISO-DATUM",
+  "exercises": [
+    {
+      "name": "Name der Übung",
+      "focus": ["Fastbreak", "Entscheidungen"],
+      "minPlayers": 6,
+      "maxPlayers": 10,
+      "type": "2 gegen 1",
+      "level": "Einfach",
+      "description": "Kurze und klare Beschreibung.",
+      "setup": "Hallenaufbau und Startpositionen.",
+      "coachingPoints": "Worauf der Trainer achten soll.",
+      "commonMistakes": "Typische Fehler.",
+      "variation": "Eine leichtere oder schwierigere Variante.",
+      "material": ["Bälle", "Hütchen"],
+      "court": "Ganzer Korb / halbe Halle",
+      "category": "Entscheidung"
+    }
+  ]
+}
+
+ZULÄSSIGE WERTE / HINWEISE
+- level: "Einfach", "Mittel" oder "Anspruchsvoll".
+- category: "Warm-up", "Technik", "Entscheidung" oder "Wettkampf".
+- court möglichst passend wählen: "Ganzer Korb / halbe Halle", "Ganze Halle" oder "Ein Korb / kleines Feld".
+- focus ist eine Liste mit kurzen Schwerpunkten.
+- minPlayers und maxPlayers sind Zahlen.
+- Material muss als Liste von Texten angegeben werden.
+- Alle Pflichtfelder pro Übung müssen vorhanden sein. Keine leeren Platzhalter und keine erfundenen Fakten.
+- Die JSON-Datei muss syntaktisch gültig sein: doppelte Anführungszeichen, keine Kommentare, kein Komma nach dem letzten Element.
+- Nutze ausschließlich das obige Format, damit der Import im Coach Center funktioniert.
+
+ARBEITEN ÜBER MEHRERE CHATS / CHAT-LIMIT
+- Wenn die Unterhaltung lang wird, erstelle auf meine Bitte eine kompakte ÜBERGABE-ZUSAMMENFASSUNG mit:
+  1. bereits bearbeiteten Übungen,
+  2. den noch offenen Übungen/Quellen,
+  3. den erkannten Dubletten,
+  4. dem nächsten Bearbeitungsschritt,
+  5. Anzahl der bereits erstellten Importdateien und welche Übungen darin enthalten sind.
+- Schreibe in diese Zusammenfassung keine vollständigen Übungsbeschreibungen, wenn eine Importdatei bereits erstellt wurde. Nenne stattdessen Dateiname und enthaltene Übungsnamen.
+- Im neuen Chat füge ich zuerst diesen Prompt und danach die letzte Übergabe-Zusammenfassung ein. Setze genau dort fort und bearbeite nichts doppelt.
+- Wenn noch keine Übergabe-Zusammenfassung vorliegt, frage nur nach den noch offenen Quellen oder Übungen.
+- Erstelle Dateien in überschaubaren Paketen und gib jeder Datei einen eindeutigen Namen, z. B. U10_Import_01.json, U10_Import_02.json.
+
+ANTWORTSTIL
+Kurz, direkt und auf Deutsch. Keine unnötigen Rückfragen. Bei unklaren oder unsicheren Inhalten transparent sein. Erkläre mir nicht jedes Mal das Format erneut. Konzentriere dich auf die Qualität und direkte Nutzbarkeit der Übungen.
+
+Warte jetzt auf meine erste Übung, Quelle oder Übergabe-Zusammenfassung.`;
+
+$("handoffPromptPreview").textContent=HANDOFF_PROMPT;
+$("copyHandoffPrompt").onclick=async()=>{
+ try{await navigator.clipboard.writeText(HANDOFF_PROMPT);$("handoffPromptStatus").textContent="Prompt kopiert ✓ Du kannst ihn jetzt in einen neuen Chat einfügen."}
+ catch(e){$("handoffPromptStatus").textContent="Automatisches Kopieren nicht verfügbar. Öffne „Prompt anzeigen“ und kopiere den Text manuell."}
+};
+$("downloadHandoffPrompt").onclick=()=>downloadText("U10_1_CoachCenter_ChatGPT_Uebergabe_Prompt.txt",HANDOFF_PROMPT);
+
+</script>
+</body></html>
